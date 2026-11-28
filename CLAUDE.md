@@ -32,7 +32,7 @@ Responde siempre en español. Notas con nombres Do-Re-Mi y octava en el texto (D
 
 - Web: https://sairock0.github.io/ocarina-quest/
 - Repositorio (fuente de verdad): https://github.com/Sairock0/ocarina-quest
-- Copia local del usuario en Windows: `C:\Sairock\Proyectos claude\Ocarinapp`. **No tiene `.git`**: no está conectada al repositorio. Si el usuario quiere, copiar ahí los archivos después de subirlos.
+- Copia local del usuario en Windows: `C:\Sairock\Proyectos claude\Ocarina Quest`. **No tiene `.git`**: no está conectada al repositorio. Si el usuario quiere, copiar ahí los archivos después de subirlos.
 - Ajustes de GitHub (Pages, About): navegador integrado de la app de Claude; el usuario inicia sesión él mismo.
 
 ## Otras reglas
