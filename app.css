@@ -188,6 +188,17 @@ details.card[open] summary{margin-bottom:12px}
 .notice{background:var(--soft);border-left:4px solid var(--acc);border-radius:10px;padding:14px 18px;margin:14px 0}
 .done-big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
 
+.live .vu{flex:0 0 90px}
+/* micrófono */
+.vu{position:relative;flex:1 1 200px;max-width:360px;height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.vu.sm{height:10px}
+.vu i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--mut);transition:width .06s linear}
+.vu.hot i{background:var(--ok)}
+.vu s{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.micp{background:var(--soft);border-radius:16px;padding:14px 18px;margin-top:10px}
+.micp .row{margin:4px 0}
+.micp select{max-width:100%;flex:1 1 240px}
+#mpNote{min-width:6em}
 /* canciones */
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:22px}
 .songs button{text-align:left;display:block;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--bg);min-height:92px}
@@ -236,3 +247,4 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:96px;background:var(--night);color:#fff;border-radius:14px;padding:12px 18px;font-weight:600;max-width:calc(100% - 32px)}
 @media(min-width:900px){.toast{bottom:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#micCard{scroll-margin-top:80px}

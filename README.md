@@ -13,6 +13,7 @@ A step-by-step trainer for the 12-hole Alto C ocarina, tuned for a Night by Nobl
 - **Path**: 36 short lessons in 4 stages (foundations, fluent reading, the whole range, expression), with automatic review of the notes you miss most.
 - **Songs**: sheet music with live fingering; the app follows you note by note. You can add your own songs.
 - **Tuner**: cents, a graph of the last seconds and a vibrato meter (Hz), plus metronome, reference tone and recording analysis.
+- **Settings**: pick your microphone, see its level, adjust sensitivity, strictness and volume.
 
 The interface is in Spanish. Audio is analysed on your device: nothing is recorded or sent. Progress is stored in your browser (Settings → Backup to move it to another computer).
 
@@ -37,6 +38,7 @@ Un entrenador paso a paso para ocarina de 12 agujeros en Do (Alto C), pensado pa
 - **Camino**: 36 lecciones cortas en 4 etapas (cimientos, lectura fluida, todo el instrumento, expresión), con repaso automático de las notas que más fallas.
 - **Canciones**: partitura con digitación en vivo; la app te sigue nota a nota. Puedes añadir tus propias canciones.
 - **Afinador**: cents, gráfica de los últimos segundos y medidor de vibrato (Hz), además de metrónomo, nota de referencia y análisis de grabaciones.
+- **Ajustes**: elige tu micrófono, mira su nivel y ajusta la sensibilidad, la exigencia y el volumen.
 
 El audio se analiza en tu dispositivo: no se graba ni se envía nada. El progreso se guarda en el navegador (Ajustes → Copia de seguridad para pasarlo a otro ordenador).
 

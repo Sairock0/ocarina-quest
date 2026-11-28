@@ -61,6 +61,7 @@ Working:
 - vibrato (3 Hz measured as 3 Hz);
 - tuner (+10 cents and 5 Hz ±15 detected exactly);
 - full walkthrough without a microphone;
+- microphone settings (1.1.0): device picker with fallback when the saved device is gone, a very quiet input (RMS ≈ 0.003) heard at sensitivity 6 but not at 2, automatic gain restart, settings saved;
 - dark mode and a 360 px phone screen;
 - on the live site: the service worker registers and there are no console errors.
 
@@ -133,6 +134,7 @@ Funciona:
 - vibrato (3 Hz medido como 3 Hz);
 - afinador (+10 cents y 5 Hz ±15 detectados exactos);
 - recorrido completo sin micrófono;
+- ajustes del micrófono (1.1.0): selector de dispositivo que vuelve al predeterminado si el guardado ya no existe, una entrada muy floja (RMS ≈ 0,003) que se oye con sensibilidad 6 y no con 2, reinicio con ganancia automática y ajustes guardados;
 - modo oscuro y pantalla de móvil de 360 px;
 - en la web publicada: el service worker queda registrado y no hay errores de consola.
 
