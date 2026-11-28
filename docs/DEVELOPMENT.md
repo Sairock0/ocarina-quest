@@ -68,7 +68,7 @@ Working:
 
 - [ ] Test with the real ocarina (Night by Noble Alto C) and adjust detection if a note fails.
 - [ ] English interface with a language switch.
-- [ ] Add the website to the repository's *About* box.
+- [x] Add the website to the repository's *About* box.
 
 ---
 
@@ -140,4 +140,4 @@ Funciona:
 
 - [ ] Probarla con la ocarina real (Night by Noble Alto C) y ajustar la detección si falla alguna nota.
 - [ ] Interfaz en inglés con botón para cambiar de idioma.
-- [ ] Añadir la web en el recuadro *About* del repositorio.
+- [x] Añadir la web en el recuadro *About* del repositorio.
