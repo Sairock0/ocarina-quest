@@ -48,7 +48,7 @@ python -m http.server 8000
 2. Bump `VERSION` in `sw.js` (`ocarina-quest-v1` → `ocarina-quest-v2` …). If you add a file the app needs, add it to `FILES` too. Without this, installed copies keep showing the cached version.
 3. Add a line to `CHANGELOG.md`.
 4. Commit and push to `main` (see [CONTRIBUTING.md](../CONTRIBUTING.md)). Pages rebuilds in one or two minutes.
-5. Installed apps get the update the next time they are opened (the service worker answers from cache and updates in the background).
+5. Installed apps get the update the next time they are opened: since 1.1.1 the service worker asks the network first (4 s limit) and only uses the cache offline, and the page reloads itself when a new service worker takes over (after the lesson, if one is open). The version number is shown on the home screen and in Settings. Also bump `APP_VERSION` in `app.js`.
 
 ## What has been tested (Nov 2026)
 
@@ -121,7 +121,7 @@ python -m http.server 8000
 2. Sube `VERSION` en `sw.js` (`ocarina-quest-v1` → `ocarina-quest-v2` …). Si añades un archivo que la app necesita, añádelo también a `FILES`. Si no, la app instalada sigue mostrando la versión guardada en caché.
 3. Añade una línea a `CHANGELOG.md`.
 4. Haz el commit y súbelo a `main` (ver [CONTRIBUTING.md](../CONTRIBUTING.md)). Pages se reconstruye en uno o dos minutos.
-5. La app instalada recibe la actualización la siguiente vez que se abre (el service worker responde desde la caché y actualiza en segundo plano).
+5. La app instalada recibe la actualización la siguiente vez que se abre: desde la 1.1.1 el service worker pide primero a la red (máximo 4 s) y solo usa la caché sin internet, y la página se recarga sola cuando entra un service worker nuevo (al acabar la lección, si hay una abierta). El número de versión se ve en Inicio y en Ajustes. Sube también `APP_VERSION` en `app.js`.
 
 ## Qué se ha probado (nov. 2026)
 

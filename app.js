@@ -5,6 +5,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ================= estado ================= */
+const APP_VERSION = '1.1.1';
 const KEY = 'ocarina-app-v1';
 const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true });
 const st = DEF();
@@ -127,7 +128,7 @@ function micPanelBind(el) { const sel = $('#mpSel', el); let busy = false;
   const un = listen((m, now, rms) => { vuSet($('.micp .vu', el)); if (t0 == null) t0 = now; $('#mpNote', el).textContent = m != null ? 'Oigo ' + nameOf(PM(Math.round(m))) : '–'; if (m != null) heard = true;
     const quiet = mic.hist.slice(-80).every(h => h[1] == null) && rms < gate(); const noisy = rms > gate() && m == null;
     if (m != null) { tip.className = 'small'; tip.textContent = 'Te oigo bien.'; }
-    else if (now - t0 > 4 && quiet && !heard) { tip.className = 'small err'; tip.textContent = 'No llega sonido de este micrófono. Elige otro en la lista. Si ninguno se mueve, revisa en Windows: Configuración → Privacidad y seguridad → Micrófono, y que esté permitido para el navegador.'; }
+    else if (now - t0 > 4 && quiet && !heard) { tip.className = 'small err'; tip.textContent = 'No llega sonido de este micrófono. Elige otro en la lista: los micrófonos virtuales (Wave Link, Voicemeeter, OBS…) solo suenan si su programa está abierto y tiene el micrófono dentro de esa mezcla; el micrófono directo suele ir mejor. Si ninguno se mueve, revisa en Windows: Configuración → Privacidad y seguridad → Micrófono, y que esté permitido para el navegador.'; }
     else if (noisy) { tip.className = 'small'; tip.textContent = 'Llega sonido pero no reconozco una nota: toca una nota larga y limpia. Si hay mucho ruido de fondo, baja la sensibilidad en Ajustes.'; } });
   const dc = () => fill(); try { navigator.mediaDevices.addEventListener('devicechange', dc); } catch (e) {}
   return () => { un(); try { navigator.mediaDevices.removeEventListener('devicechange', dc); } catch (e) {} }; }
@@ -156,7 +157,7 @@ const RENDER = {
     el.innerHTML = (L ? `<div class="hero"><div><p class="eyebrow">Semana ${parseInt(L.id)} · Lección ${lidx(L.id) + 1} de ${all}</p><h1>${esc(L.t)}</h1><p>${esc(L.meta)}</p><div class="row" style="margin-top:18px"><button class="big" id="hGo">${doneN ? 'Seguir' : 'Empezar'}</button></div><p class="small" style="color:#a9abb2;margin-top:10px">Unos 15 minutos · ${L.steps.length + 3} pasos</p></div><div>${oca(FING[P(firstNote).midi])}</div></div>`
       : `<div class="hero"><div><p class="eyebrow">Curso completado</p><h1>¡Has terminado las ${all} lecciones!</h1><p>Sigue con repasos, canciones y tu propia música.</p><div class="row" style="margin-top:18px"><button class="big" id="hRev">Repaso rápido</button></div></div><div>${oca(FING[89])}</div></div>`)
       + `<div class="stats"><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${weekMin()}</b><span>min esta semana</span></div><div class="stat"><b>${doneN}/${all}</b><span>lecciones</span></div></div>
-      <div class="links"><button class="btn" id="hRev2">Repaso rápido<small>5 minutos de lectura y notas largas</small></button><button class="btn" data-go="canciones">Tocar una canción<small>La app te sigue mientras tocas</small></button><button class="btn" data-go="afinador">Afinador<small>Comprueba cualquier nota</small></button></div>`;
+      <div class="links"><button class="btn" id="hRev2">Repaso rápido<small>5 minutos de lectura y notas largas</small></button><button class="btn" data-go="canciones">Tocar una canción<small>La app te sigue mientras tocas</small></button><button class="btn" data-go="afinador">Afinador<small>Comprueba cualquier nota</small></button></div><p class="small" style="margin-top:22px">Ocarina Quest ${APP_VERSION}</p>`;
     const g = $('#hGo', el); if (g) g.onclick = () => startLesson(L.id);
     [$('#hRev', el), $('#hRev2', el)].forEach(b => b && (b.onclick = startReview));
     $$('[data-go]', el).forEach(b => b.onclick = () => go(b.dataset.go)); },
@@ -244,7 +245,7 @@ const RENDER = {
     <div class="card"><h3>Revisar tu progreso con Claude</h3><p>Copia un resumen y pégalo en el chat del proyecto Ocarina.</p><button class="big" id="cp">Copiar mi progreso</button><textarea id="cpT" hidden readonly aria-label="Resumen del progreso"></textarea></div>
     <div class="card"><h3>Copia de seguridad</h3><p class="small">Tu progreso se guarda en este navegador. Para pasarlo a otro ordenador, copia el código y pégalo allí.</p><div class="row"><button class="btn" id="ex">Copiar código</button><button class="btn" id="imB">Pegar un código</button></div><div id="im" hidden class="stack" style="margin-top:12px"><textarea id="imT" aria-label="Código de copia"></textarea><div class="row"><button class="big" id="imGo">Restaurar</button></div><p class="err" id="imE"></p></div></div>
     <div class="card"><h3>Empezar de cero</h3><p class="small">Borra lecciones, registro y canciones tuyas de este navegador. Tus ajustes (micrófono, sonido…) se mantienen.</p><button class="btn" id="rs">Borrar mi progreso</button><button class="big" id="rs2" hidden style="background:var(--acc)">Sí, borrar todo</button></div>
-    <p class="small">Fuentes: Figtree y Noto Music (licencia SIL OFL). Digitaciones estándar de ocarina de 12 agujeros en Do.</p></div>`;
+    <p class="small">Versión ${APP_VERSION}. Fuentes: Figtree y Noto Music (licencia SIL OFL). Digitaciones estándar de ocarina de 12 agujeros en Do.</p></div>`;
     $$('input[name=ref]', el).forEach(r => { r.checked = +r.value === st.ref; r.onchange = () => { st.ref = +r.value; save(); toast('Afinación: La = ' + st.ref + ' Hz'); }; });
     $('#libre', el).checked = !!st.libre; $('#libre', el).onchange = e => { st.libre = e.target.checked; save(); };
     $('#auto', el).checked = st.auto; $('#auto', el).onchange = e => { st.auto = e.target.checked; save(); };
@@ -295,7 +296,7 @@ function startReview() { const k = known(); const pool = k.length >= 3 ? k : ['C
   const worst = [...pool].sort((a, b) => { const ea = st.notes[P(a).midi], eb = st.notes[P(b).midi]; const fa = ea && ea.r[1] ? 1 - ea.r[0] / ea.r[1] : 0, fb = eb && eb.r[1] ? 1 - eb.r[0] / eb.r[1] : 0; return fb - fa; })[0];
   openSession({ L: { id: 'repaso', t: 'Repaso rápido' }, steps: [{ t: 'micro' }, { t: 'larga', n: nat[0] || 'C5', s: 4, tol: 20, h: 'Nota larga para calentar' }, { t: 'leer', pool: weighted(pool), n: 10, acc: pool.some(n => n.length > 2) ? 1 : 0, h: 'Lectura' }, { t: 'toca', n: worst, reps: 3, h: 'La nota que más te cuesta' }, { t: 'cancion', id: song.id }, { t: 'fin' }] }); }
 function openSession(o) { S = { ...o, i: 0, t0: Date.now(), nomic: false, skipped: 0, off: null, hold: null, saved: false }; if (mic.state === 'on') S.steps = S.steps.filter(s => s.t !== 'micro'); $('#session').hidden = false; document.body.style.overflow = 'hidden'; S.hold = listen(() => {}); renderStep(); }
-function closeSession() { if (!S) return; if (S.off) S.off(); hush(); metStop(); const mins = Math.round((Date.now() - S.t0) / 60000); if (!S.saved && mins >= 1) { st.ses.push({ id: Date.now().toString(36), f: today(), min: mins, l: S.L.id, parcial: 1 }); save(); } if (S.hold) S.hold(); S = null; $('#session').hidden = true; document.body.style.overflow = ''; route(); }
+function closeSession() { if (!S) return; if (reloadPending) setTimeout(() => location.reload(), 300); if (S.off) S.off(); hush(); metStop(); const mins = Math.round((Date.now() - S.t0) / 60000); if (!S.saved && mins >= 1) { st.ses.push({ id: Date.now().toString(36), f: today(), min: mins, l: S.L.id, parcial: 1 }); save(); } if (S.hold) S.hold(); S = null; $('#session').hidden = true; document.body.style.overflow = ''; route(); }
 $('#sExit').onclick = closeSession;
 addEventListener('keydown', e => { if (S && e.key === 'Escape') closeSession(); });
 $('#sBack').onclick = () => { if (S && S.i > 0) { S.i--; renderStep(); } };
@@ -383,6 +384,13 @@ const STEP = {
 };
 
 /* ================= arranque ================= */
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+/* Actualizaciones: busca versión nueva al abrir y cada 30 min; cuando llega, recarga sola (si estás en una lección, al salir de ella). */
+let reloadPending = false;
+function applyUpdate() { if (S) { if (!reloadPending) toast('Hay una versión nueva: se cargará al terminar la lección'); reloadPending = true; } else location.reload(); }
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const hadSW = !!navigator.serviceWorker.controller; let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW || reloading) return; reloading = true; applyUpdate(); });
+  navigator.serviceWorker.register('sw.js').then(r => { r.update().catch(() => {}); setInterval(() => r.update().catch(() => {}), 30 * 60 * 1000); }).catch(() => {});
+}
 route();
 })();

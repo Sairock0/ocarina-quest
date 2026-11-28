@@ -6,6 +6,17 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 
 ## [Unreleased] · [Sin publicar]
 
+## [1.1.1] - 2026-11-28
+
+Cache / caché: `ocarina-quest-v3`
+
+### Fixed · Corregido
+- The installed app (or the Edge app window) could keep showing an old version after an update. The service worker now asks the network first and only uses the saved copy offline; when a new version arrives the app reloads itself (after the current lesson). / La app instalada (o la ventana de app de Edge) podía seguir mostrando una versión vieja tras una actualización. Ahora el service worker pide primero a la red y solo usa la copia guardada sin internet; cuando llega una versión nueva, la app se recarga sola (al terminar la lección en curso).
+
+### Added · Añadido
+- Version number on the home screen and in Settings. / Número de versión en Inicio y en Ajustes.
+- Hint for virtual microphones (Wave Link, Voicemeeter, OBS) when no sound arrives. / Consejo para micrófonos virtuales (Wave Link, Voicemeeter, OBS) cuando no llega sonido.
+
 ## [1.1.0] - 2026-11-28
 
 Cache / caché: `ocarina-quest-v2`
@@ -32,7 +43,8 @@ Cache / caché: `ocarina-quest-v1`
 ### Added · Añadido
 - First release of Ocarina Quest: 36 guided lessons in 4 stages that listen through the microphone, songs with live fingering, tuner with vibrato meter, metronome, reference tone and recording analysis. Installable PWA that works offline. / Primera versión: 36 lecciones guiadas en 4 etapas que escuchan con el micrófono, canciones con digitación en vivo, afinador con medidor de vibrato, metrónomo, nota de referencia y análisis de grabaciones. PWA instalable que funciona sin internet.
 
-[Unreleased]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.0...HEAD
-[Sin publicar]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.1...HEAD
+[Sin publicar]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Sairock0/ocarina-quest/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Sairock0/ocarina-quest/releases/tag/v1.0.0
