@@ -1,0 +1,21 @@
+#!/bin/sh
+# Keeps Sairock0 as the only author of this repository.
+# Mantiene a Sairock0 como único autor de este repositorio.
+# Enable / activar:  git config core.hooksPath .githooks
+
+EMAIL="138522768+Sairock0@users.noreply.github.com"
+
+if grep -qiE '^(co-authored-by|claude-session|signed-off-by):' "$1"; then
+  echo "commit-msg: quita las líneas de coautor/atribución del mensaje (Co-Authored-By, Claude-Session...)." >&2
+  exit 1
+fi
+
+for who in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+  case "$(git var "$who")" in
+    "Sairock0 <$EMAIL>"*) ;;
+    *)
+      echo "commit-msg: $who debe ser Sairock0 <$EMAIL>." >&2
+      echo "  git config user.name \"Sairock0\" && git config user.email \"$EMAIL\"" >&2
+      exit 1 ;;
+  esac
+done

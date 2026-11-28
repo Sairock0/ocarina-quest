@@ -1,5 +1,10 @@
 # Ocarina Quest
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Web app](https://img.shields.io/badge/web-online-2ea44f.svg)](https://sairock0.github.io/ocarina-quest/)
+
+**▶ [Open the app · Abrir la app](https://sairock0.github.io/ocarina-quest/)**
+
 **English** · [Español](#español)
 
 A step-by-step trainer for the 12-hole Alto C ocarina, tuned for a Night by Noble (A = 442 Hz). It is an installable web app (PWA): it opens in its own window, works offline and **listens through your microphone**, so each exercise moves on only when you play the right note.
@@ -15,6 +20,12 @@ The interface is in Spanish. Audio is analysed on your device: nothing is record
 1. Open the app's address in **Chrome** or **Edge**.
 2. Click the install icon at the right of the address bar (or menu ⋮ → *Install Ocarina Quest*).
 3. Allow the microphone the first time a lesson listens to you.
+
+### For developers
+No build step and no dependencies: plain HTML, CSS and JavaScript. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the code structure, how to run it locally, how to publish and what has been tested. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+### License
+Code, course content and icons: [MIT](LICENSE) © 2026 Sairock0. Fonts: SIL Open Font License. All included melodies are in the public domain. Details and the song policy in [CREDITS.md](CREDITS.md).
 
 ---
 
@@ -34,6 +45,8 @@ El audio se analiza en tu dispositivo: no se graba ni se envía nada. El progres
 2. Pulsa el icono de instalar a la derecha de la barra de direcciones (o menú ⋮ → *Instalar Ocarina Quest*).
 3. Permite el micrófono la primera vez que una lección te escuche.
 
----
+### Para desarrolladores
+Sin compilación ni dependencias: HTML, CSS y JavaScript normales. En [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) está la estructura del código, cómo abrirla en local, cómo publicar y qué se ha probado. Los cambios se anotan en [CHANGELOG.md](CHANGELOG.md).
 
-Fonts / Fuentes: Figtree and Noto Music (SIL Open Font License, see `fonts/`). Melodies are in the public domain / Melodías de dominio público.
+### Licencia
+Código, contenido del curso e iconos: [MIT](LICENSE) © 2026 Sairock0. Fuentes: SIL Open Font License. Todas las melodías incluidas son de dominio público. Detalles y normas para las canciones en [CREDITS.md](CREDITS.md).
