@@ -1,0 +1,19 @@
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Tools and local tests
+node_modules/
+test-results/
+playwright-report/
+*.log
+*.wav
+
+# Local Claude settings
+.claude/settings.local.json
