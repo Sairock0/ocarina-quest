@@ -6,6 +6,20 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 
 ## [Unreleased] · [Sin publicar]
 
+## [1.2.0] - 2026-11-29
+
+Cache / caché: `ocarina-quest-v4`
+
+### Added · Añadido
+- **Synthrina**, the mini-game section (Synthesia / Guitar Hero style): the song scrolls towards a red line and the app listens to your ocarina. / **Synthrina**, la sección del minijuego (estilo Synthesia / Guitar Hero): la canción se desplaza hacia una línea roja y la app escucha tu ocarina.
+  - Views: scrolling sheet music with an optional fingering tablature row, or coloured bars by pitch with note names. / Vistas: partitura que se desplaza con una fila opcional de tablatura de digitación, o barras de colores por altura con el nombre de la nota.
+  - Modes: Practice (waits for each note), Challenge (keeps time; Perfect/Good/Early/Late, combo multiplier, hold bonus) and Demo (plays by itself). / Modos: Práctica (espera cada nota), Reto (a tiempo; Perfecto/Bien/Pronto/Tarde, multiplicador de combo, bonus por sostener) y Demostración (suena sola).
+  - Speed 50/75/100 %, timing precision, melody accompaniment for headphones, unpitched metronome click, delay compensation with an automatic suggestion, star ratings and best scores per song. / Velocidad 50/75/100 %, precisión de ritmo, acompañamiento para auriculares, clic de metrónomo sin nota, compensación de retraso con sugerencia automática, estrellas y récords por canción.
+
+### Fixed · Corregido
+- The microphone level bar inside lessons was taller than intended. / La barra de nivel del micrófono dentro de las lecciones salía más alta de la cuenta.
+- On narrow screens, long checkbox labels (for example in Settings) wrapped below the box. / En pantallas estrechas, el texto largo de las casillas (por ejemplo en Ajustes) se iba debajo de la casilla.
+
 ## [1.1.1] - 2026-11-28
 
 Cache / caché: `ocarina-quest-v3`
@@ -43,8 +57,9 @@ Cache / caché: `ocarina-quest-v1`
 ### Added · Añadido
 - First release of Ocarina Quest: 36 guided lessons in 4 stages that listen through the microphone, songs with live fingering, tuner with vibrato meter, metronome, reference tone and recording analysis. Installable PWA that works offline. / Primera versión: 36 lecciones guiadas en 4 etapas que escuchan con el micrófono, canciones con digitación en vivo, afinador con medidor de vibrato, metrónomo, nota de referencia y análisis de grabaciones. PWA instalable que funciona sin internet.
 
-[Unreleased]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.1...HEAD
-[Sin publicar]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Sairock0/ocarina-quest/compare/v1.2.0...HEAD
+[Sin publicar]: https://github.com/Sairock0/ocarina-quest/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Sairock0/ocarina-quest/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Sairock0/ocarina-quest/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Sairock0/ocarina-quest/releases/tag/v1.0.0

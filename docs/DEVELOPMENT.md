@@ -13,7 +13,7 @@ No build step and no dependencies. Every file is served as is.
 
 | File | What it does |
 |---|---|
-| `index.html` | Layout, navigation bar (Practicar · Camino · Canciones · Afinador; Digitaciones and Ajustes at the top) and the full-screen guided session. |
+| `index.html` | Layout, navigation bar (Practicar · Camino · Canciones · Synthrina · Afinador; Digitaciones and Ajustes at the top) and the full-screen guided session. |
 | `app.css` | Styles. Dark mode with `light-dark()`. Uses the fonts in `fonts/`. |
 | `data.js` | Course content: `ETAPAS`, `LESSONS` (36 lessons and their steps) and `SONGS`. The step types are documented at the top of the file. |
 | `app.js` | Everything else (see below). |
@@ -27,7 +27,8 @@ Inside `app.js`:
 - notes and fingerings (`FING`: standard 12-hole Alto C, A4–F6), sound and metronome;
 - drawing of the ocarina and the staff (`renderScore`; accidentals last until the end of the bar);
 - microphone: pitch detection with YIN, `listen()`, `follower()` and `vibNow()` for vibrato;
-- views (`RENDER`), guided session (`STEP`) and recording analyser.
+- views (`RENDER`), guided session (`STEP`) and recording analyser;
+- **game**, shown as "Synthrina" (since 1.2.0; internal id `juego`): `startGame()`, `gBuild()` (scrolling SVG strip moved with `translate3d`: staff with `noteSVG()` plus `miniOca()` tablature, or pitch-lane bars), `gSchedule()` (count-in, unpitched `noiseClick()` metronome and optional melody, all on the AudioContext clock), `makeOnsets()` (note attacks: pitch change or same pitch re-tongued, detected from an RMS dip), `gOnset()`/`gFrame()` (judging with the `WIN` windows; the clock is `currentTime − outputLatency − t0`, onsets are shifted by the user's delay setting `st.jg.lat`), `gEnd()` (stars, records in `st.rec`, delay suggestion from the mean offset of hits and near misses). Settings live in `st.jg`.
 
 **Step types:** `micro`, `explica`, `toca`, `larga`, `sec`, `leer`, `quiz`, `cancion`, `vib`, `trino`, `met`, `fin`.
 
@@ -63,6 +64,7 @@ Working:
 - full walkthrough without a microphone;
 - microphone settings (1.1.0): device picker with fallback when the saved device is gone, a very quiet input (RMS ≈ 0.003) heard at sensitivity 6 but not at 2, automatic gain restart, settings saved;
 - dark mode and a 360 px phone screen;
+- game (1.2.0): a simulated on-time performance of "Mary had a little lamb" scores 26/26 Perfect in both views, including repeated notes; 300 ms late gives 26 misses and a delay suggestion, and with the delay set the same take scores again; practice mode with one wrong note gives 25/26 first time; demo runs without a microphone; pause/resume, phone layout and dark mode; also works opening `index.html` from disk (`file://` is a secure context, microphone allowed, no service worker);
 - on the live site: the service worker registers and there are no console errors.
 
 ## Pending
@@ -86,7 +88,7 @@ Sin compilación ni dependencias. Cada archivo se sirve tal cual.
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | Estructura, barra de navegación (Practicar · Camino · Canciones · Afinador; arriba Digitaciones y Ajustes) y la sesión guiada a pantalla completa. |
+| `index.html` | Estructura, barra de navegación (Practicar · Camino · Canciones · Synthrina · Afinador; arriba Digitaciones y Ajustes) y la sesión guiada a pantalla completa. |
 | `app.css` | Estilos. Modo oscuro con `light-dark()`. Usa las fuentes de `fonts/`. |
 | `data.js` | Contenido del curso: `ETAPAS`, `LESSONS` (36 lecciones con sus pasos) y `SONGS`. Los tipos de paso están explicados al principio del archivo. |
 | `app.js` | Todo lo demás (ver abajo). |
@@ -100,7 +102,15 @@ Dentro de `app.js`:
 - notas y digitaciones (`FING`: 12 agujeros Alto C estándar, La4–Fa6), sonido y metrónomo;
 - dibujo de la ocarina y del pentagrama (`renderScore`; las alteraciones valen hasta el final del compás);
 - micrófono: detección de tono con YIN, `listen()`, `follower()` y `vibNow()` para el vibrato;
-- vistas (`RENDER`), sesión guiada (`STEP`) y analizador de grabaciones.
+- vistas (`RENDER`), sesión guiada (`STEP`) y analizador de grabaciones;
+- **juego**, que se llama "Synthrina" en la app (desde la 1.2.0):
+  - `startGame()` prepara la partida.
+  - `gBuild()` dibuja una tira SVG que se desplaza con `translate3d`: pentagrama con `noteSVG()` y tablatura `miniOca()`, o barras por altura.
+  - `gSchedule()` programa la cuenta atrás, el metrónomo sin nota (`noiseClick()`) y la melodía opcional, todo con el reloj del AudioContext.
+  - `makeOnsets()` detecta los ataques: cambio de nota o la misma nota rearticulada con la lengua, por la bajada de volumen.
+  - `gOnset()` y `gFrame()` puntúan con las ventanas `WIN`. El reloj es `currentTime − outputLatency − t0`, y los ataques se corrigen con el ajuste de retraso `st.jg.lat`.
+  - `gEnd()` calcula estrellas y récords (`st.rec`) y sugiere el retraso según el desfase medio de aciertos y casi-aciertos.
+  - Los ajustes del juego están en `st.jg`.
 
 **Tipos de paso:** `micro`, `explica`, `toca`, `larga`, `sec`, `leer`, `quiz`, `cancion`, `vib`, `trino`, `met`, `fin`.
 
@@ -136,6 +146,12 @@ Funciona:
 - recorrido completo sin micrófono;
 - ajustes del micrófono (1.1.0): selector de dispositivo que vuelve al predeterminado si el guardado ya no existe, una entrada muy floja (RMS ≈ 0,003) que se oye con sensibilidad 6 y no con 2, reinicio con ganancia automática y ajustes guardados;
 - modo oscuro y pantalla de móvil de 360 px;
+- juego (1.2.0):
+  - Una interpretación simulada a tiempo de "Mary tenía un corderito" saca 26/26 Perfectas en las dos vistas, notas repetidas incluidas.
+  - Tocando 300 ms tarde da 26 fallos y una sugerencia de retraso; con el retraso ajustado, la misma toma vuelve a puntuar.
+  - En práctica, con una nota equivocada, da 25/26 a la primera.
+  - La demostración funciona sin micrófono; también la pausa, el móvil y el modo oscuro.
+  - Funciona abriendo `index.html` desde el disco: `file://` es contexto seguro, permite el micrófono y no usa el service worker;
 - en la web publicada: el service worker queda registrado y no hay errores de consola.
 
 ## Pendiente

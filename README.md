@@ -12,6 +12,7 @@ A step-by-step trainer for the 12-hole Alto C ocarina, tuned for a Night by Nobl
 - **Practice**: one button takes you to today's lesson. One idea per screen, large text, the ocarina drawn with the fingers marked.
 - **Path**: 36 short lessons in 4 stages (foundations, fluent reading, the whole range, expression), with automatic review of the notes you miss most.
 - **Songs**: sheet music with live fingering; the app follows you note by note. You can add your own songs.
+- **Synthrina** (the mini-game): Synthesia / Guitar Hero style. Play the song in time as it scrolls (sheet music or coloured bars with fingering); practice, challenge and demo modes with scores.
 - **Tuner**: cents, a graph of the last seconds and a vibrato meter (Hz), plus metronome, reference tone and recording analysis.
 - **Settings**: pick your microphone, see its level, adjust sensitivity, strictness and volume.
 
@@ -37,6 +38,7 @@ Un entrenador paso a paso para ocarina de 12 agujeros en Do (Alto C), pensado pa
 - **Practicar**: un botón te lleva a la lección de hoy. Una idea por pantalla, letra grande y la ocarina dibujada con los dedos marcados.
 - **Camino**: 36 lecciones cortas en 4 etapas (cimientos, lectura fluida, todo el instrumento, expresión), con repaso automático de las notas que más fallas.
 - **Canciones**: partitura con digitación en vivo; la app te sigue nota a nota. Puedes añadir tus propias canciones.
+- **Synthrina** (el minijuego): estilo Synthesia / Guitar Hero. Toca la canción a tiempo mientras se desplaza (partitura o barras de colores con digitación); modos práctica, reto y demostración, con puntuación.
 - **Afinador**: cents, gráfica de los últimos segundos y medidor de vibrato (Hz), además de metrónomo, nota de referencia y análisis de grabaciones.
 - **Ajustes**: elige tu micrófono, mira su nivel y ajusta la sensibilidad, la exigencia y el volumen.
 

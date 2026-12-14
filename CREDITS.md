@@ -45,6 +45,8 @@ Every melody included in the app is in the public domain:
 
 Night by Noble is a trademark of its owner. Ocarina Quest is an independent project and is not affiliated with or endorsed by any ocarina maker. The name is mentioned only to say which instrument the app was tuned for.
 
+Synthesia and Guitar Hero are trademarks of their owners. They are mentioned only to describe the style of the Synthrina mini-game, which is not affiliated with or endorsed by them.
+
 ---
 
 ## Español
@@ -91,3 +93,5 @@ Todas las melodías incluidas en la app son de dominio público:
 ## Marcas
 
 Night by Noble es una marca de su propietario. Ocarina Quest es un proyecto independiente, sin relación ni respaldo de ningún fabricante de ocarinas. El nombre solo aparece para indicar con qué instrumento se afinó la app.
+
+Synthesia y Guitar Hero son marcas de sus propietarios. Solo se mencionan para describir el estilo del minijuego Synthrina, que no tiene relación ni respaldo de ellos.

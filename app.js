@@ -5,12 +5,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ================= estado ================= */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 const KEY = 'ocarina-app-v1';
-const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true });
+const JG_DEF = () => ({ vista: 'partitura', modo: 'practica', vel: 100, acomp: true, met: true, dig: true, prec: 'normal', lat: 60, song: 'estrellita' });
+const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true, jg: JG_DEF(), rec: {} });
 const st = DEF();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') Object.assign(st, s); } catch (e) {}
-function sanitize() { if (![440, 442].includes(+st.ref)) st.ref = 442; else st.ref = +st.ref; ['done', 'ses', 'propias'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; }); st.done = st.done.filter(x => typeof x === 'string'); st.ses = st.ses.filter(x => x && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.f)).map(x => ({ ...x, min: clamp(+x.min || 0, 0, 600) })); st.propias = st.propias.filter(x => x && typeof x.id === 'string' && typeof x.n === 'string' && Array.isArray(x.ts)).map(x => ({ ...x, t: String(x.t || 'Mi canción').slice(0, 80), ts: x.ts.map(Number), tempo: clamp(+x.tempo || 80, 40, 200), key: x.key && typeof x.key === 'object' ? x.key : {} })); if (!st.notes || typeof st.notes !== 'object') st.notes = {}; st.libre = !!st.libre; st.micId = typeof st.micId === 'string' ? st.micId : ''; st.sens = clamp(Math.round(+st.sens || 6), 1, 10); st.agc = !!st.agc; if (!['relajada', 'normal', 'estricta'].includes(st.exig)) st.exig = 'normal'; st.vol = clamp(Math.round(st.vol == null ? 7 : +st.vol || 0), 0, 10); st.auto = st.auto !== false; }
+function sanitize() { if (![440, 442].includes(+st.ref)) st.ref = 442; else st.ref = +st.ref; ['done', 'ses', 'propias'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; }); st.done = st.done.filter(x => typeof x === 'string'); st.ses = st.ses.filter(x => x && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.f)).map(x => ({ ...x, min: clamp(+x.min || 0, 0, 600) })); st.propias = st.propias.filter(x => x && typeof x.id === 'string' && typeof x.n === 'string' && Array.isArray(x.ts)).map(x => ({ ...x, t: String(x.t || 'Mi canción').slice(0, 80), ts: x.ts.map(Number), tempo: clamp(+x.tempo || 80, 40, 200), key: x.key && typeof x.key === 'object' ? x.key : {} })); if (!st.notes || typeof st.notes !== 'object') st.notes = {}; st.libre = !!st.libre; st.micId = typeof st.micId === 'string' ? st.micId : ''; st.sens = clamp(Math.round(+st.sens || 6), 1, 10); st.agc = !!st.agc; if (!['relajada', 'normal', 'estricta'].includes(st.exig)) st.exig = 'normal'; st.vol = clamp(Math.round(st.vol == null ? 7 : +st.vol || 0), 0, 10); st.auto = st.auto !== false;
+  const jd = JG_DEF(), j = st.jg && typeof st.jg === 'object' ? st.jg : {}; st.jg = { vista: ['partitura', 'barras'].includes(j.vista) ? j.vista : jd.vista, modo: ['practica', 'reto', 'demo'].includes(j.modo) ? j.modo : jd.modo, vel: [50, 75, 100].includes(+j.vel) ? +j.vel : 100, acomp: j.acomp !== false, met: j.met !== false, dig: j.dig !== false, prec: ['facil', 'normal', 'dificil'].includes(j.prec) ? j.prec : 'normal', lat: j.lat == null ? 60 : clamp(Math.round(+j.lat || 0), 0, 500), song: typeof j.song === 'string' ? j.song : jd.song };
+  const rec = {}; if (st.rec && typeof st.rec === 'object') Object.entries(st.rec).forEach(([k, v]) => { if (typeof k === 'string' && k.length < 120 && v && typeof v === 'object') rec[k] = { pts: clamp(Math.round(+v.pts || 0), 0, 1e7), acc: clamp(+v.acc || 0, 0, 1), st: clamp(Math.round(+v.st || 0), 0, 3), vel: [50, 75, 100].includes(+v.vel) ? +v.vel : 100 }; }); st.rec = rec; }
 sanitize();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -111,7 +114,7 @@ function follower(midis, hold, onStep) { let i = 0, last = null, armed = true, a
 /* vibrato en los últimos 1,6 s del historial */
 function vibNow(now) { const h = mic.hist.filter(x => now - x[0] <= 1.6); if (h.length < 25 || h.some(x => x[1] == null)) return null; const n0 = Math.round(h[0][1]); if (h.some(x => Math.round(x[1]) !== n0)) return null; const c = h.map(x => (x[1] - n0) * 100), ts = h.map(x => x[0]), N = c.length, mt = ts.reduce((a, b) => a + b, 0) / N, mc = c.reduce((a, b) => a + b, 0) / N; let sxy = 0, sxx = 0; for (let i = 0; i < N; i++) { sxy += (ts[i] - mt) * (c[i] - mc); sxx += (ts[i] - mt) ** 2; } const sl = sxx ? sxy / sxx : 0; const r = c.map((v, i) => v - (mc + sl * (ts[i] - mt))); const amp = Math.sqrt(2 * r.reduce((a, b) => a + b * b, 0) / N); let zc = 0, sg = 0; r.forEach(v => { const q = v > 2 ? 1 : v < -2 ? -1 : 0; if (q && sg && q !== sg) zc++; if (q) sg = q; }); return { n: n0, rate: zc / 2 / (ts[N - 1] - ts[0]), amp }; }
 const fmt1 = v => v.toFixed(1).replace('.', ',');
-function liveHTML() { return `<div class="live"><span class="ln">Escuchando…</span><div class="meter" aria-hidden="true"><span class="z"></span><i></i></div><div class="vu sm" title="Nivel del micrófono" aria-hidden="true"><i></i><s></s></div></div>`; }
+function liveHTML() { return `<div class="live"><span class="ln">Escuchando…</span><div class="meter" aria-hidden="true"><span class="z"></span><i></i></div><div class="vu mini" title="Nivel del micrófono" aria-hidden="true"><i></i><s></s></div></div>`; }
 function vuSet(vu) { if (!vu) return; vu.querySelector('i').style.width = (dbPct(mic.level) * 100) + '%'; vu.querySelector('s').style.left = (dbPct(gate()) * 100) + '%'; vu.classList.toggle('hot', mic.level > gate()); }
 function liveSet(root, m, target) { const ln = $('.live .ln', root), nd = $('.live .meter i', root); if (!ln) return; vuSet($('.live .vu', root)); if (m == null) { ln.textContent = mic.level > gate() ? 'Oigo sonido…' : 'Escuchando…'; nd.className = ''; return; } const r = Math.round(m), ref = target != null && Math.abs(m - target) < .6 ? target : r; const c = (m - ref) * 100; ln.textContent = 'Suena ' + nameOf(PM(r)); nd.style.left = (50 + clamp(c, -50, 50)) + '%'; nd.className = 'on' + (Math.abs(c) <= 10 ? ' ok' : ''); }
 function noteStat(midi, kind, ok) { const k = String(midi), o = st.notes[k] || (st.notes[k] = { r: [0, 0], p: [0, 0] }); o[kind][1]++; if (ok) o[kind][0]++; }
@@ -144,7 +147,7 @@ function streak() { const by = byDay(); const c = new Date(); if (!by[today(c)])
 function weekMin() { const by = byDay(); let t = 0; const c = new Date(); for (let i = 0; i < 7; i++) { t += by[today(c)] || 0; c.setDate(c.getDate() - 1); } return t; }
 
 /* ================= vistas ================= */
-const VIEWS = ['inicio', 'camino', 'canciones', 'afinador', 'digitaciones', 'ajustes'];
+const VIEWS = ['inicio', 'camino', 'canciones', 'juego', 'afinador', 'digitaciones', 'ajustes'];
 let view = '', viewOff = null, goMic = false;
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mic]')) goMic = true; }, true);
 function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio'; if (viewOff) { viewOff(); viewOff = null; } view = v; $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); $$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.dataset.v === v)); $$('#nav a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page')); $$('.tbtn').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); viewOff = (RENDER[v](($('#v-' + v))) || null); window.scrollTo(0, 0); }
@@ -157,7 +160,7 @@ const RENDER = {
     el.innerHTML = (L ? `<div class="hero"><div><p class="eyebrow">Semana ${parseInt(L.id)} · Lección ${lidx(L.id) + 1} de ${all}</p><h1>${esc(L.t)}</h1><p>${esc(L.meta)}</p><div class="row" style="margin-top:18px"><button class="big" id="hGo">${doneN ? 'Seguir' : 'Empezar'}</button></div><p class="small" style="color:#a9abb2;margin-top:10px">Unos 15 minutos · ${L.steps.length + 3} pasos</p></div><div>${oca(FING[P(firstNote).midi])}</div></div>`
       : `<div class="hero"><div><p class="eyebrow">Curso completado</p><h1>¡Has terminado las ${all} lecciones!</h1><p>Sigue con repasos, canciones y tu propia música.</p><div class="row" style="margin-top:18px"><button class="big" id="hRev">Repaso rápido</button></div></div><div>${oca(FING[89])}</div></div>`)
       + `<div class="stats"><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${weekMin()}</b><span>min esta semana</span></div><div class="stat"><b>${doneN}/${all}</b><span>lecciones</span></div></div>
-      <div class="links"><button class="btn" id="hRev2">Repaso rápido<small>5 minutos de lectura y notas largas</small></button><button class="btn" data-go="canciones">Tocar una canción<small>La app te sigue mientras tocas</small></button><button class="btn" data-go="afinador">Afinador<small>Comprueba cualquier nota</small></button></div><p class="small" style="margin-top:22px">Ocarina Quest ${APP_VERSION}</p>`;
+      <div class="links"><button class="btn" id="hRev2">Repaso rápido<small>5 minutos de lectura y notas largas</small></button><button class="btn" data-go="juego">Synthrina<small>El minijuego: toca canciones a tiempo y suma puntos</small></button><button class="btn" data-go="canciones">Tocar una canción<small>La app te sigue mientras tocas</small></button><button class="btn" data-go="afinador">Afinador<small>Comprueba cualquier nota</small></button></div><p class="small" style="margin-top:22px">Ocarina Quest ${APP_VERSION}</p>`;
     const g = $('#hGo', el); if (g) g.onclick = () => startLesson(L.id);
     [$('#hRev', el), $('#hRev2', el)].forEach(b => b && (b.onclick = startReview));
     $$('[data-go]', el).forEach(b => b.onclick = () => go(b.dataset.go)); },
@@ -192,6 +195,26 @@ const RENDER = {
         fOff = listen((m, t) => { liveSet(el, m, curI >= 0 ? flat[curI].midi : null); f(m, t); }); };
     };
     list(); return () => stopAll(); },
+
+  juego(el) { const all = [...SONGS, ...st.propias.map(p => ({ ...p, g: 'Tuya' }))];
+    const seg = (name, opts) => `<div class="seg" role="group" aria-label="${name}">${opts.map(([v, t]) => `<button class="btn sm" data-k="${name}" data-v="${v}" aria-pressed="${String(st.jg[name]) === String(v)}">${t}</button>`).join('')}</div>`;
+    el.innerHTML = `<h1>Synthrina</h1><p class="mut">El minijuego de Ocarina Quest. Toca la canción con tu ocarina cuando cada nota llegue a la línea roja. La app te escucha, te sigue y te puntúa.</p>
+    <div class="card jg-opts">
+     <div class="jg-row"><span>Vista</span>${seg('vista', [['partitura', 'Partitura'], ['barras', 'Barras y digitación']])}</div>
+     <div class="jg-row"><span>Modo</span>${seg('modo', [['practica', 'Práctica: te espera'], ['reto', 'Reto: a tiempo'], ['demo', 'Demostración']])}</div>
+     <div class="jg-row"><span>Velocidad</span>${seg('vel', [[50, '50%'], [75, '75%'], [100, '100%']])}</div>
+     <div class="jg-row"><span>Precisión</span>${seg('prec', [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']])}</div>
+     <div class="row" style="margin-top:6px"><label class="row" style="font-weight:400"><input type="checkbox" data-c="dig"> Mostrar digitación</label><label class="row" style="font-weight:400"><input type="checkbox" data-c="acomp"> Melodía de acompañamiento (con auriculares)</label><label class="row" style="font-weight:400"><input type="checkbox" data-c="met"> Metrónomo</label></div>
+     <p class="small" id="jgInfo"></p>
+     <details style="margin-top:4px"><summary class="small" style="cursor:pointer">Ajuste de retraso: <b id="latV"></b></summary><input type="range" id="jgLat" min="0" max="500" step="10" aria-label="Ajuste de retraso"><p class="small">Si en el reto te marca "Tarde" aunque vas a tiempo (pasa con auriculares inalámbricos), súbelo. Al acabar un reto la app te propone el valor.</p></details>
+    </div>
+    <h2 style="margin-top:22px">Elige canción</h2><div class="songs" id="jgSongs"></div>`;
+    const info = () => { const m = st.jg.modo; $('#jgInfo', el).textContent = m === 'practica' ? 'Práctica: la canción se para en cada nota hasta que la tocas, como el modo Melody Practice de Synthesia. Puntúa las notas acertadas a la primera.' : m === 'reto' ? 'Reto: la canción no se para. Cada nota puntúa según lo a tiempo que la toques; las largas, sostenlas. La precisión decide cuánto margen tienes.' : 'Demostración: la canción suena sola y ves la digitación de cada nota. Ideal antes de tocarla tú.'; };
+    const songs = () => { $('#jgSongs', el).innerHTML = all.map(s => { const r = st.rec[s.id + '|' + st.jg.modo]; return `<button data-s="${esc(s.id)}"><b>${esc(s.t)}</b><small>${esc(s.g)}${s.w ? ' · semana ' + (+s.w) : ''}</small>${st.jg.modo === 'demo' ? '' : `<span class="rec">${r ? jgStars(r.st) + ' · ' + (st.jg.modo === 'reto' ? r.pts + ' pts' : Math.round(r.acc * 100) + '%') : '<span class="mut">Sin jugar</span>'}</span>`}</button>`; }).join(''); $$('#jgSongs [data-s]', el).forEach(b => b.onclick = () => startGame(b.dataset.s)); };
+    $$('.seg button', el).forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v; st.jg[k] = k === 'vel' ? +v : v; save(); $$(`.seg button[data-k="${k}"]`, el).forEach(x => x.setAttribute('aria-pressed', x === b)); info(); songs(); });
+    $$('[data-c]', el).forEach(c => { c.checked = !!st.jg[c.dataset.c]; c.onchange = () => { st.jg[c.dataset.c] = c.checked; save(); }; });
+    const lat = $('#jgLat', el), latUI = () => { lat.value = st.jg.lat; $('#latV', el).textContent = st.jg.lat + ' ms'; }; latUI(); lat.oninput = () => { st.jg.lat = +lat.value; save(); latUI(); };
+    info(); songs(); },
 
   afinador(el) { el.innerHTML = `<h1>Afinador</h1>
     <div class="card"><div class="row" style="justify-content:space-between"><div class="tuner-note"><b id="tN">–</b><span class="mut" id="tH">Pulsa Activar y toca una nota larga</span></div><button class="big" id="tGo">Activar micrófono</button></div>
@@ -262,7 +285,7 @@ const RENDER = {
     $('#imB', el).onclick = () => $('#im', el).hidden = false;
     $('#imGo', el).onclick = () => { try { const o = JSON.parse(decodeURIComponent(escape(atob($('#imT', el).value.trim())))); if (!o || !Array.isArray(o.done) || !Array.isArray(o.ses)) throw 0; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, DEF(), o); sanitize(); save(); toast('Progreso restaurado'); go('inicio'); } catch (e) { $('#imE', el).textContent = 'Ese código no es válido.'; } };
     $('#rs', el).onclick = () => { $('#rs2', el).hidden = false; };
-    $('#rs2', el).onclick = () => { const keep = { ref: st.ref, micId: st.micId, sens: st.sens, agc: st.agc, exig: st.exig, vol: st.vol, auto: st.auto }; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, DEF(), keep); save(); toast('Progreso borrado'); go('inicio'); };
+    $('#rs2', el).onclick = () => { const keep = { ref: st.ref, micId: st.micId, sens: st.sens, agc: st.agc, exig: st.exig, vol: st.vol, auto: st.auto, jg: st.jg }; Object.keys(st).forEach(k => delete st[k]); Object.assign(st, DEF(), keep); save(); toast('Progreso borrado'); go('inicio'); };
     if (goMic) { goMic = false; setTimeout(() => $('#micCard', el).scrollIntoView({ block: 'start' }), 50); }
     return () => { if (panelOff) panelOff(); }; }
 };
@@ -383,10 +406,137 @@ const STEP = {
     const nx = nextLesson(); el.innerHTML = `<p class="eyebrow">${isL ? 'Lección ' + esc(S.L.id) : 'Repaso'}</p><p class="done-big">¡Hecho!</p><h2>${esc(S.L.t)}</h2><div class="stats"><div class="stat"><b>${mins}</b><span>minutos</span></div><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${st.done.length}/${LESSONS.length}</b><span>lecciones</span></div></div>${isL && S.L.nuevas && S.L.nuevas.length ? `<p>Notas nuevas: <b>${S.L.nuevas.map(n => nameOf(P(n))).join(', ')}</b></p>` : ''}${S.skipped ? `<p class="notice">Saltaste ${S.skipped} ${S.skipped === 1 ? 'ejercicio' : 'ejercicios'}. Puedes repetir la lección cuando quieras desde Camino.</p>` : ''}${nx ? `<p class="mut">Siguiente: ${esc(nx.t)}</p>` : '<p>¡Has completado el curso!</p>'}`; chime(); }
 };
 
+/* ================= juego (estilo Synthesia / Guitar Hero) =================
+   Modos: práctica (la canción te espera, como "Melody Practice" de Synthesia),
+   reto (la canción no se para; puntúa ritmo y afinación) y demostración (se toca sola).
+   Vistas: partitura que se desplaza (con tablatura de digitación debajo, opcional)
+   o barras por altura con el nombre de la nota (tipo Guitar Hero / Synthesia). */
+const WIN = { facil: { p: .12, g: .28 }, normal: { p: .08, g: .18 }, dificil: { p: .05, g: .11 } };
+const LCOL = { C: '#e5484d', D: '#f76b15', E: '#e2a400', F: '#30a46c', GM: '#0d9b8a', A: '#3e63dd', B: '#8e4ec6' };
+let GM = null, NB = null;
+function noiseClick(t, lvl) { const a = ac(); if (!NB) { NB = a.createBuffer(1, Math.round(a.sampleRate * .03), a.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = NB; f.type = 'highpass'; f.frequency.value = lvl === 2 ? 2600 : 1800; g.gain.value = (lvl === 2 ? .9 : .55) * st.vol / 7; s.connect(f); f.connect(g); g.connect(a.destination); s.start(t); if (GM) GM.srcs.push(s); }
+/* ataques: avisa cuando empieza una nota nueva (cambio de nota, o la misma nota rearticulada con la lengua) */
+function makeOnsets(cb) { let cur = null, cand = null, cnt = 0, candT = 0, sil = 0, peak = 0, dip = false;
+  return (m, now, rms) => { const r = m == null ? null : Math.round(m), ok = m != null && Math.abs(m - r) < tolS();
+    if (r == null || !ok) { if (r == null) { sil++; if (cur != null && rms < peak * .5) dip = true; if (sil >= 3) cur = null; } cand = null; cnt = 0; return; }
+    sil = 0;
+    if (r === cur) { cand = null; cnt = 0; peak = Math.max(peak * .985, rms); if (rms < peak * .45) dip = true; else if (dip && rms > peak * .7) { dip = false; peak = rms; cb(r, now - .035); } return; }
+    if (cand === r) cnt++; else { cand = r; cnt = 1; candT = now; }
+    if (cnt >= 2) { cur = r; peak = rms; dip = false; cand = null; cnt = 0; cb(r, candT); } }; }
+function miniOca(midi, x, y) { const s = .115, c = new Set(FING[midi]); let o = `<g transform="translate(${(x - 262 * s).toFixed(1)} ${y}) scale(${s})"><path d="M26 120C26 72 120 52 262 52S498 72 498 120 404 178 262 178 26 166 26 120Z" class="mob"/>`;
+  Object.entries(HOLES).forEach(([k, [hx, hy, r]]) => { o += `<circle cx="${hx}" cy="${hy}" r="${Math.max(r, 9) * 1.45}" class="${c.has(k) ? 'mon' : 'mof'}"/>`; });
+  [['Lt', 200], ['Rt', 320]].forEach(([k, hx]) => { o += `<circle cx="${hx}" cy="222" r="20" class="${c.has(k) ? 'mon' : 'mof'} mth"/>`; }); return o + '</g>'; }
+const jgStars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+function startGame(id) { const sd = songData(id); if (!sd) return; const o = { ...st.jg }; st.jg.song = id; save();
+  const spb = 60 / (sd.tempo * o.vel / 100), comp = sd.ts[1] === 8, beatLen = (comp ? 1.5 : 1) * spb, cntBeats = comp ? Math.max(1, Math.round(sd.ts[0] / 3)) : sd.ts[0];
+  const notes = [], barStarts = []; let beat = 0; sd.bars.forEach((bar, bi) => { barStarts.push(beat * spb); bar.forEach(n => { notes.push({ ...n, idx: notes.length, bar: bi, t: beat * spb, d: n.beats * spb }); beat += n.beats; }); });
+  const targets = notes.filter(n => !n.rest); if (!targets.length) return;
+  GM = { sd, o, spb, beatLen, cntBeats, notes, targets, barStarts, total: beat * spb, N: targets.length, i: 0, t: -1.5, last: 0, t0: 0, paused: false, srcs: [], raf: 0, un: null, ro: null, els: [], curOn: null, hold: null, cur: -1,
+    pts: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, wrong: 0, dts: [], near: [], first: 0, startedAt: Date.now(), done: false, outLat: 0, k: 1.35 };
+  $('#game').hidden = false; document.body.style.overflow = 'hidden'; $('#gTitle').textContent = sd.t; $('#gScore').textContent = o.modo === 'demo' ? '' : '0'; $('#gPause').hidden = false;
+  gBuild(); gBegin(); }
+
+function gBuild() { const o = GM.o, part = o.vista === 'partitura', main = $('#gMain');
+  main.innerHTML = `<div class="g-stage"><div class="g-view" id="gView"><div class="g-under" id="gUnder"></div><div class="g-move" id="gMove"></div><div class="g-head" id="gHead"></div><div class="g-hit" id="gHit"></div><div class="g-pop" id="gPop" aria-live="polite"></div><div class="g-count" id="gCount"></div></div>
+    <p class="small g-help" id="gHelp"></p></div>
+    <aside class="g-side"><p class="small" style="margin:0">${o.modo === 'demo' ? 'Suena' : 'Ahora toca'}</p><div class="target" style="margin:0"><b id="gN">–</b></div><div id="gOca"${o.dig ? '' : ' hidden'}>${oca([])}</div><p class="small" style="margin:6px 0">Luego: <b id="gNext">–</b></p>
+    ${o.modo === 'demo' ? '' : `<div class="g-stats"><div><b id="gCombo">0</b><span>combo</span></div><div><b id="gHits">0</b><span>aciertos</span></div><div><b id="gMiss">0</b><span>fallos</span></div></div>${liveHTML()}`}
+    <button class="btn sm" id="gHear" style="margin-top:10px">Oír la nota</button></aside>`;
+  const view = $('#gView'), move = $('#gMove'), head = $('#gHead');
+  if (part) { const k = GM.k, key = GM.sd.key || {}, ksw = Object.keys(key).length * 11, b = 130, ppsU0 = 80 / GM.spb, tw = 472 * .115 + 6, dense = GM.targets.some((n, i) => i && (n.t - GM.targets[i - 1].t) * ppsU0 < tw), tabH = o.dig ? (dense ? 76 : 44) : 0, Hu = 176 + tabH, ppsU = 80 / GM.spb, PAD = 30; GM.ppsU = ppsU; GM.PAD = PAD;
+    const Wu = Math.ceil(PAD + GM.total * ppsU + 260); let s = lines(0, Wu, b); let ba = {}, lastBar = -1, tabRow = 1;
+    GM.barStarts.forEach((bt, i) => { if (i) { const x = PAD + bt * ppsU - 16; s += `<line x1="${x}" x2="${x}" y1="${b - 4 * G}" y2="${b}" class="bl"/>`; } });
+    const xe = PAD + GM.total * ppsU + 10; s += `<line x1="${xe}" x2="${xe}" y1="${b - 4 * G}" y2="${b}" class="bl"/><line x1="${xe + 5}" x2="${xe + 5}" y1="${b - 4 * G}" y2="${b}" class="bf"/>`;
+    GM.notes.forEach(n => { if (n.bar !== lastBar) { ba = {}; lastBar = n.bar; } const x = PAD + n.t * ppsU; s += noteSVG(x, b, n, key, n.idx, ba); if (tabH && !n.rest) { const row = dense && (tabRow = (tabRow + 1) % 2) === 1 ? 1 : 0; s += miniOca(n.midi, x, b + 14 + row * 32); } });
+    move.innerHTML = `<svg class="staff g-strip" width="${Wu * k}" height="${Hu * k}" viewBox="0 0 ${Wu} ${Hu}">${s}</svg>`; view.style.height = (Hu * k) + 'px';
+    const Wh = 58 + ksw + 34, [t1, t2] = GM.sd.ts.map(Number); head.innerHTML = `<svg class="staff" width="${Wh * k}" height="${Hu * k}" viewBox="0 0 ${Wh} ${Hu}"><rect width="${Wh}" height="${Hu}" fill="var(--bg)"/>${lines(0, Wh, b)}${clef(8, b)}${keySig(50, b, key)}<text x="${52 + ksw + 12}" y="${b - 3 * G}" class="ts" text-anchor="middle" dominant-baseline="central">${t1}</text><text x="${52 + ksw + 12}" y="${b - G}" class="ts" text-anchor="middle" dominant-baseline="central">${t2}</text>${tabH ? `<text x="6" y="${b + 32}" class="tabl">digitación</text>` : ''}</svg>`;
+    GM.headW = Wh * k; GM.scale = k; GM.els = GM.notes.map(n => move.querySelector(`.nt[data-i="${n.idx}"]`)); }
+  else { const lanes = [...new Set(GM.targets.map(n => n.midi))].sort((a, b) => b - a), lh = clamp(Math.floor(300 / lanes.length), 26, 46), H = lanes.length * lh + 12, pps = 120 / GM.spb, PAD = 30; GM.ppsU = pps; GM.PAD = PAD; GM.scale = 1;
+    const ly = m => 6 + lanes.indexOf(m) * lh; const Wu = Math.ceil(PAD + GM.total * pps + 260); let s = '';
+    GM.barStarts.forEach((bt, i) => { const x = PAD + bt * pps - 4; s += `<line x1="${x}" x2="${x}" y1="0" y2="${H}" class="gbar${i ? '' : ' g0'}"/>`; });
+    GM.targets.forEach(n => { const x = PAD + n.t * pps, w = Math.max(10, n.d * pps - 5), y = ly(n.midi) + 3, h = lh - 6; s += `<g class="gb" data-i="${n.idx}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${LCOL[n.L]}"/>${w >= 34 ? `<text x="${x + 8}" y="${y + h / 2}" dominant-baseline="central">${esc(nameOf(n))}</text>` : ''}</g>`; });
+    move.innerHTML = `<svg class="g-strip g-bars" width="${Wu}" height="${H}" viewBox="0 0 ${Wu} ${H}">${s}</svg>`; view.style.height = H + 'px';
+    $('#gUnder').innerHTML = lanes.map(m => `<div class="${SH[m % 12].length > 1 ? 'blk' : ''}" style="top:${ly(m)}px;height:${lh}px"></div>`).join('');
+    head.innerHTML = lanes.map(m => `<span style="top:${ly(m)}px;height:${lh}px">${esc(nameOf(PM(m)))}</span>`).join(''); head.classList.add('lanes'); GM.headW = 64;
+    GM.els = GM.notes.map(n => move.querySelector(`.gb[data-i="${n.idx}"]`)); }
+  $('#gHelp').textContent = o.modo === 'practica' ? 'Práctica: la canción se para en cada nota hasta que la tocas.' : o.modo === 'reto' ? 'Reto: toca cada nota cuando llegue a la línea roja. Las notas largas, sostenlas.' : 'Demostración: escucha y mira la digitación. No hace falta tocar.';
+  $('#gHear').onclick = () => { const n = GM.targets[Math.max(0, Math.min(GM.N - 1, GM.cur >= 0 ? GM.cur : GM.i))]; if (n) playNote(n.midi, .8); };
+  const place = () => { if (!GM || !document.body.contains(view)) return; const vw = view.clientWidth || 600; GM.hitX = clamp(Math.round(vw * .3), GM.headW + 40, 460); move.style.left = (GM.hitX - GM.PAD * GM.scale) + 'px'; $('#gHit').style.left = (GM.hitX - 2) + 'px'; $('#gPop').style.left = GM.hitX + 'px'; gMove(); };
+  GM.ro = new ResizeObserver(place); GM.ro.observe(view); place(); gCurrent(); }
+function gMove() { const mv = $('#gMove'); if (!GM || !mv) return; mv.style.transform = `translate3d(${(-GM.t * GM.ppsU * GM.scale).toFixed(1)}px,0,0)`; }
+
+async function gBegin() { const o = GM.o; GM.outLat = (ac().outputLatency || 0) + (ac().baseLatency || 0);
+  if (o.modo !== 'demo') { const ok = await micStart(); if (!GM) return; if (!ok) { gNoMic(); return; } const od = makeOnsets(gOnset);
+    GM.un = listen((m, now, rms) => { if (!GM) return; const tg = GM.targets[GM.i]; liveSet($('#game'), m, tg ? tg.midi : null); if (GM.paused || GM.done) return; od(m, now, rms); gHoldFeed(m); }); }
+  if (o.modo === 'practica') { GM.t = -1.5; GM.last = performance.now() / 1000; }
+  else gSchedule(0, true);
+  GM.raf = requestAnimationFrame(gFrame); }
+function gNoMic() { $('#gMain').innerHTML = `<div class="g-end"><h2>No puedo usar el micrófono</h2><p class="err" id="gErr"></p><div class="row"><button class="big" id="gDemo">Ver la demostración</button><button class="btn" id="gBack">Volver</button></div></div>`; $('#gErr').textContent = micMsg(); $('#gDemo').onclick = () => { const id = GM.sd.id, prev = st.jg.modo; closeGame(); st.jg.modo = 'demo'; startGame(id); st.jg.modo = prev; save(); }; $('#gBack').onclick = closeGame; }
+/* programa metrónomo y acompañamiento desde el instante `from` de la canción (con cuenta atrás de un compás si `count`) */
+function gSchedule(from, count) { const a = ac(), o = GM.o, lead = (count ? GM.cntBeats * GM.beatLen : 0) + .35; GM.t0 = a.currentTime + lead - from;
+  if (count && (o.met || o.modo === 'reto')) for (let k = 0; k < GM.cntBeats; k++) noiseClick(GM.t0 + from - (GM.cntBeats - k) * GM.beatLen, k ? 1 : 2);
+  GM.countUntil = from;
+  if (o.met) { const bars = GM.barStarts; for (let k = Math.ceil(from / GM.beatLen - 1e-6); k * GM.beatLen <= GM.total + 1e-6; k++) { const tt = k * GM.beatLen; if (tt >= GM.total - 1e-6) break; noiseClick(GM.t0 + tt, bars.some(b => Math.abs(b - tt) < 1e-3) ? 2 : 1); } }
+  if (o.modo === 'demo' || o.acomp) GM.notes.forEach(n => { if (n.rest || n.t < from - 1e-6) return; tone(n.midi, GM.t0 + n.t, n.d * .92, o.modo === 'demo' ? .2 : .12); }); }
+function gStopAudio() { hush(); if (GM) { GM.srcs.forEach(s => { try { s.stop(); } catch (e) {} }); GM.srcs = []; } }
+function gClock() { const a = ac(); return a.currentTime - GM.outLat - GM.t0; }
+
+function gFrame() { if (!GM || GM.done) return; GM.raf = requestAnimationFrame(gFrame); if (GM.paused) return; const o = GM.o, now = performance.now() / 1000, W = WIN[o.prec] || WIN.normal;
+  if (o.modo === 'practica') { const dt = Math.min(.1, now - GM.last); GM.last = now; let t = GM.t + dt; const tg = GM.targets[GM.i];
+    if (tg) { if (GM.curOn && !GM.curOn.used && GM.curOn.r === tg.midi && t >= tg.t - 1) gHit(tg, 'bien', 0); const tg2 = GM.targets[GM.i]; if (tg2 && t > tg2.t) { t = tg2.t; GM.waiting = true; } else GM.waiting = false; }
+    GM.t = t; if (!GM.targets[GM.i] && t > GM.total + .6) return gEnd(); }
+  else { GM.t = gClock(); const t = GM.t;
+    if (o.modo === 'demo') { while (GM.i < GM.N && GM.targets[GM.i].t <= t) { const tg = GM.targets[GM.i]; tg.res = 'demo'; GM.i++; } }
+    else { const late = W.g + st.jg.lat / 1000 + .12; for (let j = GM.i; j < GM.N; j++) { const tg = GM.targets[j]; if (tg.res) continue; if (t > tg.t + late) gMiss(tg); else break; } while (GM.i < GM.N && GM.targets[GM.i].res) GM.i++; }
+    const c = $('#gCount'); if (t < GM.countUntil - .05) { const left = Math.ceil((GM.countUntil - t) / GM.beatLen); c.textContent = left; c.hidden = false; } else c.hidden = true;
+    if (t > GM.total + 1) return gEnd(); }
+  gMove(); gCurrent(); $('#gBar').style.width = clamp(GM.t / GM.total * 100, 0, 100) + '%'; if (GM.hold && GM.t > GM.hold.tg.t + GM.hold.tg.d) gHoldEnd(); }
+function gCurrent() { if (!$('#gN')) return; const o = GM.o; let ci = o.modo === 'demo' ? GM.i - 1 : GM.i; if (o.modo === 'demo' && ci < 0) ci = 0; if (ci === GM.cur) return; const prev = GM.targets[GM.cur]; if (prev && GM.els[prev.idx]) GM.els[prev.idx].classList.remove('cur');
+  GM.cur = ci; const tg = GM.targets[ci], nx = GM.targets[ci + 1]; if (tg && GM.els[tg.idx]) GM.els[tg.idx].classList.add('cur');
+  $('#gN').textContent = tg ? nameOf(tg) : '–'; $('#gNext').textContent = nx ? nameOf(nx) : '–'; if (tg && o.dig) setOca($('#gOca'), FING[tg.midi]); }
+function gPop(txt, cls, sub) { const p = $('#gPop'); if (!p) return; p.className = 'g-pop ' + (cls || ''); p.innerHTML = ''; const b = document.createElement('b'); b.textContent = txt; p.append(b); if (sub) { const s = document.createElement('span'); s.textContent = sub; p.append(s); } void p.offsetWidth; p.classList.add('go'); }
+function gStats() { if (GM.o.modo === 'demo') return; $('#gScore').textContent = GM.pts; $('#gCombo').textContent = GM.combo; $('#gHits').textContent = GM.perfect + GM.good; $('#gMiss').textContent = GM.miss; }
+function gHit(tg, q, dt) { if (tg.res) return; tg.res = q; if (GM.curOn) GM.curOn.used = true; const el = GM.els[tg.idx]; if (el) el.classList.add('ok'); if (GM.o.modo === 'practica') { tg.tries = tg.tries || 0; if (!tg.tries) GM.first++; }
+  if (q === 'perfecto') GM.perfect++; else GM.good++; GM.combo++; GM.maxCombo = Math.max(GM.maxCombo, GM.combo); const mult = Math.min(4, 1 + Math.floor(GM.combo / 8)); GM.pts += (q === 'perfecto' ? 100 : 60) * mult; if (GM.o.modo === 'reto') GM.dts.push(dt);
+  const W = WIN[GM.o.prec] || WIN.normal; gPop(q === 'perfecto' ? '¡Perfecto!' : '¡Bien!', 'ok', GM.o.modo === 'reto' && Math.abs(dt) > W.p ? (dt < 0 ? 'Pronto' : 'Tarde') : (mult > 1 ? 'x' + mult : ''));
+  if (GM.hold) gHoldEnd(); if (tg.d >= .45) GM.hold = { tg, good: 0, tot: 0 }; while (GM.i < GM.N && GM.targets[GM.i].res) GM.i++; gStats(); }
+function gMiss(tg) { if (tg.res) return; tg.res = 'fallo'; GM.miss++; GM.combo = 0; const el = GM.els[tg.idx]; if (el) el.classList.add('miss'); gPop('Fallo', 'bad'); gStats(); }
+function gHoldFeed(m) { const h = GM.hold; if (!h || GM.t < h.tg.t || GM.t > h.tg.t + h.tg.d) return; h.tot++; if (m != null && Math.round(m) === h.tg.midi) h.good++; }
+function gHoldEnd() { const h = GM.hold; GM.hold = null; if (!h || h.tot < 4) return; const p = h.good / h.tot; GM.pts += Math.round(50 * p); if (p < .55) gPop('Sostén la nota', 'warn'); gStats(); }
+function gOnset(r, tEv) { if (!GM || GM.paused || GM.done) return; GM.curOn = { r, used: false }; const o = GM.o;
+  if (o.modo === 'practica') { const tg = GM.targets[GM.i]; if (!tg) return; if (r === tg.midi && GM.t >= tg.t - 1) gHit(tg, 'bien', 0); else if (r !== tg.midi && GM.t >= tg.t - .3) { tg.tries = (tg.tries || 0) + 1; GM.wrong++; gPop('Suena ' + nameOf(PM(r)), 'bad', 'Toca ' + nameOf(tg)); } return; }
+  if (o.modo !== 'reto') return; const W = WIN[o.prec] || WIN.normal, a = ac(); const s = (a.currentTime - (performance.now() / 1000 - tEv)) - GM.t0 - GM.outLat - st.jg.lat / 1000;
+  for (let j = GM.i; j < GM.N; j++) { const tg = GM.targets[j]; if (tg.t - s > W.g) break; if (tg.res) continue; if (tg.midi === r && Math.abs(s - tg.t) <= W.g) { const dt = s - tg.t; gHit(tg, Math.abs(dt) <= W.p ? 'perfecto' : 'bien', dt); return; } }
+  for (let j = Math.max(0, GM.i - 4); j < GM.N; j++) { const tg = GM.targets[j]; if (tg.t - s > .6) break; if ((tg.res === 'fallo' || !tg.res) && tg.midi === r && Math.abs(s - tg.t) <= .6 && !tg.near) { tg.near = 1; GM.near.push(s - tg.t); return; } }
+  const tg = GM.targets[GM.i]; if (tg && Math.abs(s - tg.t) <= W.g && r !== tg.midi) { GM.wrong++; GM.combo = 0; gPop('Suena ' + nameOf(PM(r)), 'bad', 'Era ' + nameOf(tg)); gStats(); } }
+function gPause() { if (!GM || GM.done) return; const o = GM.o;
+  if (!GM.paused) { GM.paused = true; if (o.modo !== 'practica') { GM.pauseAt = GM.t; gStopAudio(); } $('#gPause').textContent = 'Seguir'; gPop('En pausa', ''); }
+  else { GM.paused = false; if (o.modo === 'practica') GM.last = performance.now() / 1000; else gSchedule(Math.max(0, GM.pauseAt - GM.beatLen * GM.cntBeats), true); $('#gPause').textContent = 'Pausa'; } }
+function gEnd() { if (!GM || GM.done) return; GM.done = true; cancelAnimationFrame(GM.raf); if (GM.ro) { GM.ro.disconnect(); GM.ro = null; } gStopAudio(); if (GM.hold) gHoldEnd(); const o = GM.o, N = GM.N; $('#gPause').hidden = true;
+  if (o.modo === 'demo') { $('#gMain').innerHTML = `<div class="g-end"><h2>Fin de la demostración</h2><p class="mut">Ahora prueba a tocarla tú.</p><div class="row"><button class="big" id="gP">Practicarla</button><button class="btn" id="gR">Reto</button><button class="btn" id="gX">Otra canción</button></div></div>`;
+    const id = GM.sd.id; $('#gP').onclick = () => { closeGame(); st.jg.modo = 'practica'; save(); startGame(id); }; $('#gR').onclick = () => { closeGame(); st.jg.modo = 'reto'; save(); startGame(id); }; $('#gX').onclick = closeGame; return; }
+  const acc = o.modo === 'reto' ? (GM.perfect + .7 * GM.good) / N : GM.first / N, stars = acc >= .95 ? 3 : acc >= .8 ? 2 : acc >= .55 ? 1 : 0, pts = o.modo === 'reto' ? GM.pts : Math.round(acc * 100);
+  const key = GM.sd.id + '|' + o.modo, old = st.rec[key], better = (pts > 0 || acc > 0) && (!old || (o.modo === 'reto' ? pts > old.pts : acc > old.acc)); if (better) { st.rec[key] = { pts, acc: Math.round(acc * 1000) / 1000, st: stars, vel: o.vel }; save(); }
+  const offs = GM.dts.concat(GM.near), mean = offs.length >= 4 ? offs.reduce((a, b) => a + b, 0) / offs.length : 0, sug = clamp(Math.round(st.jg.lat + mean * 1000), 0, 500);
+  let tip = ''; if (o.modo === 'reto' && offs.length >= 4 && Math.abs(mean) > .045) tip = `<p class="notice" style="margin-top:14px">De media tocas ${Math.round(Math.abs(mean) * 1000)} ms ${mean > 0 ? 'tarde' : 'pronto'}. Si lo notabas a tiempo, puede ser el retraso del sonido o del micrófono (sobre todo con auriculares inalámbricos). <button class="btn sm" id="gLat">Ajustar el retraso a ${sug} ms</button></p>`;
+  else if (acc < .55 && o.vel > 50) tip = `<p class="notice" style="margin-top:14px">Prueba más despacio o en modo práctica, y sube la velocidad cuando te salga.</p>`;
+  $('#gMain').innerHTML = `<div class="g-end"><p class="eyebrow">${o.modo === 'reto' ? 'Reto' : 'Práctica'} · ${o.vel}%</p><p class="g-stars" aria-label="${stars} de 3 estrellas">${jgStars(stars)}</p><h2>${esc(GM.sd.t)}</h2>${better ? '<p class="status ok">¡Nuevo récord!</p>' : ''}
+    <div class="stats"><div class="stat"><b>${o.modo === 'reto' ? pts : Math.round(acc * 100) + '%'}</b><span>${o.modo === 'reto' ? 'puntos' : 'a la primera'}</span></div><div class="stat"><b>${Math.round(acc * 100)}%</b><span>precisión</span></div><div class="stat"><b>${GM.maxCombo}</b><span>combo máximo</span></div></div>
+    <p class="mut">${o.modo === 'reto' ? `Perfectas: ${GM.perfect} · Bien: ${GM.good} · Falladas: ${GM.miss}${GM.wrong ? ' · Notas equivocadas: ' + GM.wrong : ''}` : `${GM.first} de ${N} notas a la primera · ${GM.wrong} ${GM.wrong === 1 ? 'nota equivocada' : 'notas equivocadas'}`}</p>${tip}
+    <div class="row" style="margin-top:16px"><button class="big" id="gAgain">Otra vez</button>${o.vel > 50 && acc < .8 ? '<button class="btn" id="gSlow">Más despacio</button>' : ''}${o.vel < 100 && acc >= .8 ? '<button class="btn" id="gFast">Más rápido</button>' : ''}<button class="btn" id="gOther">Otra canción</button></div></div>`;
+  chime(); const id = GM.sd.id; $('#gAgain').onclick = () => { closeGame(); startGame(id); }; $('#gOther').onclick = closeGame;
+  const s1 = $('#gSlow'), s2 = $('#gFast'), l = $('#gLat'); if (s1) s1.onclick = () => { st.jg.vel = o.vel === 100 ? 75 : 50; save(); closeGame(); startGame(id); }; if (s2) s2.onclick = () => { st.jg.vel = o.vel === 50 ? 75 : 100; save(); closeGame(); startGame(id); }; if (l) l.onclick = () => { st.jg.lat = sug; save(); l.disabled = true; l.textContent = 'Retraso ajustado a ' + sug + ' ms'; }; }
+function closeGame() { if (!GM) return; cancelAnimationFrame(GM.raf); gStopAudio(); if (GM.un) GM.un(); if (GM.ro) GM.ro.disconnect(); const mins = Math.round((Date.now() - GM.startedAt) / 60000); if (mins >= 1) { st.ses.push({ id: Date.now().toString(36), f: today(), min: mins, l: 'juego' }); save(); }
+  GM = null; $('#game').hidden = true; $('#gMain').innerHTML = ''; document.body.style.overflow = ''; if (reloadPending) setTimeout(() => location.reload(), 300); else route(); }
+$('#gExit').onclick = closeGame; $('#gPause').onclick = gPause;
+addEventListener('keydown', e => { if (!GM) return; if (e.key === 'Escape') closeGame(); else if (e.key === ' ' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); gPause(); } });
+
 /* ================= arranque ================= */
 /* Actualizaciones: busca versión nueva al abrir y cada 30 min; cuando llega, recarga sola (si estás en una lección, al salir de ella). */
 let reloadPending = false;
-function applyUpdate() { if (S) { if (!reloadPending) toast('Hay una versión nueva: se cargará al terminar la lección'); reloadPending = true; } else location.reload(); }
+function applyUpdate() { if (S || GM) { if (!reloadPending) toast('Hay una versión nueva: se cargará al terminar la lección'); reloadPending = true; } else location.reload(); }
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const hadSW = !!navigator.serviceWorker.controller; let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW || reloading) return; reloading = true; applyUpdate(); });
