@@ -6,6 +6,9 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 
 ## [Unreleased] · [Sin publicar]
 
+### Added · Añadido
+- Screenshots and an animated Synthrina demo in the README (`docs/images/`). The app itself has not changed. / Capturas y una demostración animada de Synthrina en el README (`docs/images/`). La app no cambia.
+
 ## [1.6.1] - 2026-12-14
 
 Cache / caché: `ocarina-quest-v9`

@@ -23,6 +23,7 @@ No build step and no dependencies. Every file is served as is.
 | `sw.js` | Service worker: offline cache. **Bump `VERSION` on every release.** |
 | `manifest.webmanifest`, `icons/` | Makes it an installable PWA. |
 | `fonts/` | Figtree and Noto Music (SIL OFL), with their license files. |
+| `docs/images/` | README screenshots and the Synthrina GIF (1.6.1, headless Chrome). Not part of the app: not in `FILES` in `sw.js`. Retake them when the look changes. |
 
 Inside `app.js`:
 
@@ -141,6 +142,7 @@ Sin compilación ni dependencias. Cada archivo se sirve tal cual.
 | `sw.js` | Service worker: caché para usarla sin internet. **Sube `VERSION` en cada publicación.** |
 | `manifest.webmanifest`, `icons/` | Lo que la hace instalable (PWA). |
 | `fonts/` | Figtree y Noto Music (SIL OFL), con sus archivos de licencia. |
+| `docs/images/` | Capturas del README y el GIF de Synthrina (1.6.1, Chrome sin ventana). No son parte de la app: no van en `FILES` de `sw.js`. Rehacerlas cuando cambie el aspecto. |
 
 Dentro de `app.js`:
 

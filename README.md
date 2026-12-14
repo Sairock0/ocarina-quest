@@ -5,6 +5,21 @@
 
 **▶ [Open the app · Abrir la app](https://sairock0.github.io/ocarina-quest/)**
 
+<p align="center">
+  <img src="docs/images/synthrina.gif" alt="Synthrina: notes fall onto the keys while the app shows the fingering / las notas caen sobre las teclas mientras la app muestra la digitación" width="720">
+</p>
+
+| Practice · Practicar | Songs · Canciones |
+|:---:|:---:|
+| <img src="docs/images/practicar.png" alt="Today's session, streak and your week / Sesión de hoy, racha y tu semana" width="400"> | <img src="docs/images/cancion.png" alt="Sheet music with live fingering / Partitura con digitación en vivo" width="400"> |
+| **Tuner · Afinador** | **Fingerings · Digitaciones** |
+| <img src="docs/images/afinador.png" alt="Tuner with cents, fingering and pitch graph / Afinador con cents, digitación y gráfica" width="400"> | <img src="docs/images/digitaciones.png" alt="All 21 notes with their fingering / Las 21 notas con su digitación" width="400"> |
+
+<p align="center">
+  <img src="docs/images/movil.png" alt="On a phone: today's session and Synthrina / En el móvil: sesión de hoy y Synthrina" width="520">
+  <br><sub>On a phone · En el móvil</sub>
+</p>
+
 **English** · [Español](#español)
 
 A step-by-step trainer for the 12-hole Alto C ocarina, tuned for a Night by Noble (A = 442 Hz). It is an installable web app (PWA): it opens in its own window, works offline and **listens through your microphone**, so each exercise moves on only when you play the right note.
