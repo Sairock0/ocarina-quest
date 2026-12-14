@@ -282,6 +282,90 @@ details.card[open] summary{margin-bottom:10px}
 .imp-grid select,.imp-grid input{width:100%}
 .warns{margin:10px 0 0;padding-left:18px;color:var(--warn);font-size:14px}
 .warns li{margin:2px 0}
+/* botón con aspecto de enlace, dentro de un texto */
+.link{background:none;border:0;padding:0;min-height:0;color:var(--cyan);font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+/* editor de notas */
+.ed-tools{margin:0 0 12px;position:sticky;top:64px;z-index:3}
+@media(min-width:900px){.ed-tools{top:12px}}
+@media(max-width:640px){.ed-tools{position:static}}
+.ed-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.ed-head b{font-size:26px;font-weight:600;line-height:1.1}
+.ed-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ed-row .btn{min-height:40px;padding:0 12px;font-size:14px}
+.ed-durs .btn{min-width:46px;padding:0 8px}
+.ed-durs .gly{font-family:"Noto Music",serif;font-size:24px;line-height:1}
+.score.editing .nt{cursor:pointer}
+.staff .nt.sel>rect:not(.rf){fill:var(--cyan);fill-opacity:.14;stroke:var(--cyan);stroke-width:1.5;rx:5px}
+.staff .nt.sel .rf{fill:var(--cyan)}
+.staff .nt.sel .hf,.staff .nt.sel .flag,.staff .nt.sel .dot2{fill:var(--cyan)}
+.staff .nt.sel .hh,.staff .nt.sel .stem{stroke:var(--cyan)}
+.staff .nt.sel text{fill:var(--cyan)}
+/* sacar de oído */
+.ear{display:grid;gap:10px}
+.ear-head b{font-weight:500}
+.ear-roll{width:100%;height:clamp(180px,32vh,280px);display:block;border-radius:10px;background:var(--bg);border:1px solid var(--border);touch-action:none;cursor:crosshair}
+.ear-over{width:100%;height:28px;display:block;border-radius:6px;cursor:pointer}
+.ear-ctl .big{min-width:150px}
+.ear-time{font-variant-numeric:tabular-nums;color:var(--text-2);font-size:14px}
+.ear-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;align-items:start}
+.ear-grid label{display:grid;gap:6px;font-size:14px}
+.ear-grid .lbl{display:block;font-weight:500;font-size:14px;margin:0 0 6px}
+.ear-grid .row .btn,.ear-grid .row .ghost{min-height:40px;padding:0 12px;font-size:14px}
+.ear-me{font-size:17px;font-weight:500;min-height:26px;margin:6px 0 0;color:var(--text-2)}
+.ear-me.ok{color:var(--cyan)}
+#eRec.rec{border-color:var(--danger);color:var(--danger)}
+/* pegar notas */
+textarea.paste{width:100%;min-height:150px;font:15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.tlines{display:grid;gap:8px;margin:12px 0 0}
+/* tablatura: digitación dibujada con el nombre debajo */
+.tab{display:flex;flex-wrap:wrap;gap:12px 0;align-items:flex-end}
+.tbar{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;padding:0 10px 0 0;margin-right:10px;border-right:1.5px solid var(--border)}
+.tbar:last-child{border-right-width:4px;border-right-color:var(--border-2)}
+.tcard{display:grid;justify-items:center;gap:3px;width:96px;padding:6px 4px 4px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;transition:background .12s,border-color .12s}
+.tcard:hover{background:var(--surface-2)}
+.tcard b{font-size:15px;font-weight:600;line-height:1.2}
+.tcard small.gly{font-family:"Noto Music",serif;font-size:17px;line-height:1;color:var(--text-3);min-height:17px}
+.toca{width:88px;height:auto;display:block}
+.toca .body{fill:var(--surface-2);stroke:var(--border-2);stroke-width:6}
+.toca .h{fill:var(--surface);stroke:var(--text-2);stroke-width:5}
+.toca .h.on{fill:var(--cyan);stroke:var(--cyan)}
+/* un silencio ocupa lo mismo que una nota, para que los compases queden alineados */
+.trest{display:grid;place-items:center;align-content:center;gap:4px;width:96px;align-self:stretch;border:1px dashed var(--border);border-radius:12px;color:var(--text-3)}
+.trest b{font-size:12px;font-weight:500}
+.trest .gly{font-family:"Noto Music",serif;font-size:24px;line-height:1}
+.tcard.cur{border-color:var(--cyan);background:var(--cyan-bg);box-shadow:0 0 0 1px var(--cyan)}
+.tcard.cur b{color:var(--cyan)}
+.tcard.ok{opacity:.55}
+.tcard.ok b{color:var(--cyan)}
+.tcard.doubt{border-color:var(--warn);background:var(--warn-bg)}
+.tcard.doubt b{color:var(--warn)}
+.tcard.sel{border-color:var(--cyan);background:var(--cyan-bg);box-shadow:0 0 0 1px var(--cyan)}
+.tcard.sel b{color:var(--cyan)}
+/* pegar notas: el número de la frase en su columna y las tarjetas de esa frase al lado, todas alineadas */
+.tlines.tab{display:grid;gap:0}
+.tline{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:12px 0;border-top:1px solid var(--border)}
+.tline:first-child{border-top:0;padding-top:4px}
+.tnum{align-self:start;padding-top:10px;color:var(--text-3);font-size:14px;font-weight:500;text-align:right}
+.tcards{display:flex;flex-wrap:wrap;gap:8px}
+.score.tabview{overflow:visible}
+/* en tablatura cada nota ya lleva su digitación: la columna de la derecha se estrecha para que quepan más compases */
+.songview .pair.tabmode{grid-template-columns:minmax(0,1fr) 210px;gap:20px}
+.score.tabview .tab{gap:10px 0;align-items:stretch}
+.score.tabview .tbar{align-items:center}
+.score.tabview .tcard,.score.tabview .trest{width:76px}
+.score.tabview .toca{width:68px}
+.seg{display:flex;margin:0 0 12px}
+.seg .btn{min-height:38px;padding:0 14px;font-size:14px;border-radius:0}
+.seg .btn:first-child{border-radius:10px 0 0 10px}
+.seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}
+@media(max-width:640px){.songview .pair.tabmode{grid-template-columns:minmax(0,1fr)}.tcard,.score.tabview .tcard,.score.tabview .trest{width:66px}.tcard{padding:5px 3px 3px}.toca,.score.tabview .toca{width:60px}.tcard b{font-size:14px}.tbar{padding-right:6px;margin-right:6px}.tline{grid-template-columns:18px minmax(0,1fr);column-gap:6px}.tcards{gap:6px}}
+.tsel{margin:12px 0 0}
+.tsel .btn{min-height:40px;font-size:14px;padding:0 12px}
+.tap-now{margin:14px 0 0}
+.tap-btn{width:100%;min-height:120px;border-radius:14px;border:1.5px dashed var(--cyan-deep);background:var(--cyan-bg);color:var(--cyan);font-size:17px;font-weight:500;touch-action:manipulation;user-select:none}
+.tap-btn.hit{animation:taphit .25s ease-out}
+@keyframes taphit{from{background:var(--cyan);color:var(--on-cyan)}to{background:var(--cyan-bg);color:var(--cyan)}}
+@media(prefers-reduced-motion:reduce){.tap-btn.hit{animation:none}}
 
 /* ---------- afinador ---------- */
 .tuner{display:grid;gap:16px}

@@ -17,8 +17,10 @@ The [MIT license](LICENSE) (© 2026 Sairock0) covers everything written for this
 |---|---|---|---|
 | Figtree (font) | `fonts/figtree-*.woff2` | The Figtree Project Authors | [SIL OFL 1.1](fonts/OFL-Figtree.txt) |
 | Noto Music (font) | `fonts/noto-music-*.woff2` | The Noto Project Authors | [SIL OFL 1.1](fonts/OFL-NotoMusic.txt) |
+| TensorFlow.js 3.21.0 | `vendor/tf.min.js` | Google LLC | [Apache 2.0](vendor/LICENSE-Apache-2.0.txt) |
+| Basic Pitch 1.0.1 (library and model) | `vendor/basic-pitch.js`, `vendor/basic-pitch-model/` | Spotify AB | [Apache 2.0](vendor/LICENSE-Apache-2.0.txt) |
 
-The fonts are not covered by the MIT license. They may be redistributed with the app, but not sold on their own, and their license files must stay next to them.
+The fonts are not covered by the MIT license. They may be redistributed with the app, but not sold on their own, and their license files must stay next to them. TensorFlow.js and Basic Pitch are not covered by the MIT license either: they are used unmodified (Basic Pitch bundled with esbuild, keeping only `BasicPitch`, `outputToNotesPoly` and `noteFramesToTime`) under the Apache License 2.0, and are only loaded when you choose "Con acompañamiento" in Sacar de oído.
 
 ## Melodies
 
@@ -81,8 +83,10 @@ La [licencia MIT](LICENSE) (© 2026 Sairock0) cubre todo lo escrito para este pr
 |---|---|---|---|
 | Figtree (fuente) | `fonts/figtree-*.woff2` | The Figtree Project Authors | [SIL OFL 1.1](fonts/OFL-Figtree.txt) |
 | Noto Music (fuente) | `fonts/noto-music-*.woff2` | The Noto Project Authors | [SIL OFL 1.1](fonts/OFL-NotoMusic.txt) |
+| TensorFlow.js 3.21.0 | `vendor/tf.min.js` | Google LLC | [Apache 2.0](vendor/LICENSE-Apache-2.0.txt) |
+| Basic Pitch 1.0.1 (biblioteca y modelo) | `vendor/basic-pitch.js`, `vendor/basic-pitch-model/` | Spotify AB | [Apache 2.0](vendor/LICENSE-Apache-2.0.txt) |
 
-Las fuentes no están bajo la licencia MIT. Se pueden distribuir con la app, pero no venderse por separado, y sus archivos de licencia tienen que seguir a su lado.
+Las fuentes no están bajo la licencia MIT. Se pueden distribuir con la app, pero no venderse por separado, y sus archivos de licencia tienen que seguir a su lado. TensorFlow.js y Basic Pitch tampoco están bajo la licencia MIT: se usan sin modificar (Basic Pitch empaquetado con esbuild, solo con `BasicPitch`, `outputToNotesPoly` y `noteFramesToTime`) con la licencia Apache 2.0, y solo se cargan si eliges «Con acompañamiento» en Sacar de oído.
 
 ## Melodías
 

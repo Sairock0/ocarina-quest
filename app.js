@@ -5,13 +5,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ================= estado ================= */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const KEY = 'ocarina-app-v1';
 const JG_DEF = () => ({ vista: 'barras', modo: 'practica', vel: 100, acomp: true, met: true, dig: true, prec: 'normal', lat: 60, av: 0, cal: false, song: 'estrellita' });
-const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true, jg: JG_DEF(), rec: {}, tema: 'oscuro' });
+const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true, jg: JG_DEF(), rec: {}, tema: 'oscuro', vistas: {} });
 const st = DEF();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') Object.assign(st, s); } catch (e) {}
-function sanitize() { if (![440, 442].includes(+st.ref)) st.ref = 442; else st.ref = +st.ref; ['done', 'ses', 'propias'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; }); st.done = st.done.filter(x => typeof x === 'string'); st.ses = st.ses.filter(x => x && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.f)).map(x => ({ ...x, min: clamp(+x.min || 0, 0, 600) })); st.propias = st.propias.filter(x => x && typeof x.id === 'string' && typeof x.n === 'string' && Array.isArray(x.ts)).map(x => ({ ...x, t: String(x.t || 'Mi canción').slice(0, 80), ts: x.ts.map(Number), tempo: clamp(+x.tempo || 80, 40, 200), key: x.key && typeof x.key === 'object' ? x.key : {} })); if (!st.notes || typeof st.notes !== 'object') st.notes = {}; st.libre = !!st.libre; st.micId = typeof st.micId === 'string' ? st.micId : ''; st.sens = clamp(Math.round(+st.sens || 6), 1, 10); st.agc = !!st.agc; if (!['relajada', 'normal', 'estricta'].includes(st.exig)) st.exig = 'normal'; st.vol = clamp(Math.round(st.vol == null ? 7 : +st.vol || 0), 0, 10); st.auto = st.auto !== false; if (!['oscuro', 'claro', 'sistema'].includes(st.tema)) st.tema = 'oscuro';
+function sanitize() { if (![440, 442].includes(+st.ref)) st.ref = 442; else st.ref = +st.ref; ['done', 'ses', 'propias'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; }); st.done = st.done.filter(x => typeof x === 'string'); st.ses = st.ses.filter(x => x && typeof x.f === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.f)).map(x => ({ ...x, min: clamp(+x.min || 0, 0, 600) })); st.propias = st.propias.filter(x => x && typeof x.id === 'string' && typeof x.n === 'string' && Array.isArray(x.ts)).map(x => ({ ...x, t: String(x.t || 'Mi canción').slice(0, 80), ts: x.ts.map(Number), tempo: clamp(+x.tempo || 80, 40, 200), key: x.key && typeof x.key === 'object' ? x.key : {} })); if (!st.notes || typeof st.notes !== 'object') st.notes = {}; if (!st.vistas || typeof st.vistas !== 'object' || Array.isArray(st.vistas)) st.vistas = {}; Object.keys(st.vistas).forEach(k => { if (!['tab', 'partitura'].includes(st.vistas[k])) delete st.vistas[k]; }); st.libre = !!st.libre; st.micId = typeof st.micId === 'string' ? st.micId : ''; st.sens = clamp(Math.round(+st.sens || 6), 1, 10); st.agc = !!st.agc; if (!['relajada', 'normal', 'estricta'].includes(st.exig)) st.exig = 'normal'; st.vol = clamp(Math.round(st.vol == null ? 7 : +st.vol || 0), 0, 10); st.auto = st.auto !== false; if (!['oscuro', 'claro', 'sistema'].includes(st.tema)) st.tema = 'oscuro';
   st.propias.forEach(x => { const k = {}; Object.entries(x.key || {}).forEach(([L, v]) => { if ('CDEFGAB'.includes(L) && L.length === 1 && (v === 1 || v === -1)) k[L] = v; }); x.key = k; });
   const jd = JG_DEF(), j = st.jg && typeof st.jg === 'object' ? st.jg : {}; st.jg = { vista: ['partitura', 'barras'].includes(j.vista) ? j.vista : jd.vista, modo: ['practica', 'reto', 'demo'].includes(j.modo) ? j.modo : jd.modo, vel: [50, 75, 100].includes(+j.vel) ? +j.vel : 100, acomp: j.acomp !== false, met: j.met !== false, dig: j.dig !== false, prec: ['facil', 'normal', 'dificil'].includes(j.prec) ? j.prec : 'normal', lat: j.lat == null ? 60 : clamp(Math.round(+j.lat || 0), 0, 500), av: clamp(Math.round(+j.av || 0), -100, 500), cal: !!j.cal, song: typeof j.song === 'string' ? j.song : jd.song };
   const rec = {}; if (st.rec && typeof st.rec === 'object') Object.entries(st.rec).forEach(([k, v]) => { if (typeof k === 'string' && k.length < 120 && v && typeof v === 'object') rec[k] = { pts: clamp(Math.round(+v.pts || 0), 0, 1e7), acc: clamp(+v.acc || 0, 0, 1), st: clamp(Math.round(+v.st || 0), 0, 3), vel: [50, 75, 100].includes(+v.vel) ? +v.vel : 100 }; }); st.rec = rec; }
@@ -60,7 +60,10 @@ function metStop(quiet) { clearInterval(met.timer); met.on = false; $$('.beats i
 function metUI() { $$('[data-metbtn]').forEach(b => b.textContent = met.on ? 'Parar metrónomo' : b.dataset.metbtn); const mb = $('#mBpm'); if (mb) { mb.textContent = met.bpm; $('#mRange').value = met.bpm; $('#mBeats').value = met.beats; $('#mSub').value = met.sub; $('#mGo').textContent = met.on ? 'Parar' : 'Arrancar'; $('#mDots').innerHTML = '<i></i>'.repeat(met.beats); } }
 
 /* ================= dibujos ================= */
-const HOLES = { Lp: [70, 118, 9], Lr: [124, 95, 13], Lm: [174, 85, 14], Li: [222, 82, 13], Ri: [298, 82, 13], Rm: [346, 86, 14], Rr: [394, 96, 13], Rp: [442, 116, 10], Ls: [178, 121, 6], Rs: [350, 123, 6] }, THUMB = { Lt: [200, 262, 13], Rt: [320, 262, 13] };
+/* vista desde arriba, con la boquilla hacia ti. La mano izquierda llega por el otro lado: el índice queda en el extremo
+   redondeado (junto a la boquilla) y el meñique hacia el centro. En la derecha, el índice va en el centro y el meñique en la cola.
+   Los subagujeros, junto a los dedos medios. */
+const HOLES = { Li: [80, 110, 13], Lm: [130, 90, 14], Lr: [180, 83, 13], Lp: [226, 90, 10], Ri: [298, 82, 13], Rm: [346, 86, 14], Rr: [394, 96, 13], Rp: [442, 116, 10], Ls: [134, 127, 6], Rs: [350, 123, 6] }, THUMB = { Lt: [200, 262, 13], Rt: [320, 262, 13] };
 function oca(cov) { const c = new Set(cov || []); const h = (k, [x, y, r], th) => `<circle data-k="${k}" class="h${th ? ' th' : ''}${c.has(k) ? ' on' : ''}" cx="${x}" cy="${y}" r="${r}"><title>${HN[k]}</title></circle>`;
   return `<svg viewBox="0 0 520 300" class="oca" role="img" aria-label="Digitación: los agujeros en color se tapan"><path class="body" d="M118 150h64v62a10 10 0 0 1-10 10h-44a10 10 0 0 1-10-10z"/><rect class="wind" x="137" y="213" width="26" height="4" rx="2"/><path class="body" d="M26 120C26 72 120 52 262 52S498 72 498 120 404 178 262 178 26 166 26 120Z"/><text x="124" y="40" class="lbl" text-anchor="middle">mano izquierda</text><text x="396" y="40" class="lbl" text-anchor="middle">mano derecha</text>${Object.entries(HOLES).map(([k, v]) => h(k, v)).join('')}<line x1="150" x2="370" y1="262" y2="262" class="thl"/>${Object.entries(THUMB).map(([k, v]) => h(k, v, 1)).join('')}<text x="260" y="244" class="lbl" text-anchor="middle">pulgares, por debajo</text><text x="200" y="294" class="lbl" text-anchor="middle">izq.</text><text x="320" y="294" class="lbl" text-anchor="middle">der.</text></svg>`; }
 function setOca(el, cov) { const c = new Set(cov || []); $$('.h', el).forEach(x => x.classList.toggle('on', c.has(x.dataset.k))); }
@@ -167,42 +170,390 @@ function weekMin() { const by = byDay(); let t = 0; const c = new Date(); for (l
 const allSongs = () => [...SONGS, ...st.propias.map(p => ({ ...p, g: 'Tuya' }))];
 const GRUPOS = [['Ejercicios', s => s.g === 'Ejercicio'], ['Tradicional y folk', s => s.g === 'Tradicional' || s.g === 'Folk'], ['Clásica', s => s.g === 'Clásica'], ['Suenan en videojuegos', s => s.g === 'Videojuegos'], ['Tus canciones', s => s.g === 'Tuya']];
 function songGroups(list, card) { const used = new Set(); let h = ''; GRUPOS.forEach(([name, f]) => { const xs = list.filter(s => !used.has(s.id) && f(s)); xs.forEach(s => used.add(s.id)); if (xs.length) h += `<p class="grp">${name}</p><div class="songs">${xs.map(card).join('')}</div>`; }); const rest = list.filter(s => !used.has(s.id)); if (rest.length) h += `<p class="grp">Otras</p><div class="songs">${rest.map(card).join('')}</div>`; return h; }
-const songMeta = s => s.g === 'Tuya' ? (s.src ? 'Importada · ' + s.src : 'Escrita por ti') : (s.c ? s.c + ' · ' : '') + (s.w ? 'semana ' + (+s.w) : s.g);
+const songMeta = s => s.g === 'Tuya' ? (s.src === 'copia' ? 'Tu versión' + (s.c ? ' · ' + s.c : '') : s.src === 'Grabación' ? 'Sacada de una grabación' : s.src === 'Texto' ? 'Notas pegadas' : s.src ? 'Importada · ' + s.src : 'Escrita por ti') : (s.c ? s.c + ' · ' : '') + (s.w ? 'semana ' + (+s.w) : s.g);
 /* armadura a partir del número de alteraciones (+ sostenidos, − bemoles) */
 function keyOf(fifths) { const k = {}; const n = clamp(Math.round(fifths) || 0, -7, 7); (n > 0 ? KORD[1] : KORD[-1]).slice(0, Math.abs(n)).forEach(L => k[L] = n > 0 ? 1 : -1); return k; }
 
-/* importar un MIDI o un MusicXML: elegir pista, transporte y fragmento, escuchar y guardar */
-function importView(el, onSaved, onBack) { let src = null, res = null, sp = 0;
-  el.innerHTML = `<button class="ghost" id="iBack">← Canciones</button><h1>Importar una canción</h1><p class="mut">Sube un MIDI (.mid) o una partitura MusicXML (.musicxml, .xml o .mxl, por ejemplo exportada desde MuseScore). La app saca la melodía y la ajusta a tu ocarina.</p>
-   <div class="drop" id="iDrop"><b>Arrastra aquí el archivo</b><button class="btn" id="iPick" type="button">Elegir archivo</button><input type="file" id="iF" accept=".mid,.midi,.kar,.musicxml,.xml,.mxl" hidden><span class="small">La canción se guarda solo en este navegador${LOCAL ? '. Deja tus archivos en la carpeta «mis-canciones»: no se suben a GitHub' : ''}.</span></div>
+/* ---------- editor de notas: tocar una nota del pentagrama para cambiarla, borrarla o cambiar su duración ---------- */
+const LEN = { w: 16, hd: 12, h: 8, qd: 6, q: 4, ed: 3, e: 2, s: 1 }, DORD = ['s', 'e', 'ed', 'q', 'qd', 'h', 'hd', 'w'];
+const DNAME = { s: 'Semicorchea', e: 'Corchea', ed: 'Corchea con puntillo', q: 'Negra', qd: 'Negra con puntillo', h: 'Blanca', hd: 'Blanca con puntillo', w: 'Redonda' };
+const DGLY = { s: '𝅘𝅥𝅯', e: '𝅘𝅥𝅮', ed: '𝅘𝅥𝅮.', q: '𝅘𝅥', qd: '𝅘𝅥.', h: '𝅗𝅥', hd: '𝅗𝅥.', w: '𝅝' };
+const fifthsOf = key => { const v = Object.values(key || {}).filter(x => x === 1 || x === -1); return v.length * (v[0] > 0 ? 1 : -1) || 0; };
+/* de la notación a una lista de notas (las ligadas, juntas) con su duración en semicorcheas; y al revés, repartiendo en compases */
+function toEvents(n) { const bars = parseSong(n), ev = []; bars.flat().forEach(x => { const len = Math.round(x.beats * 4); if (x.cont && ev.length) ev[ev.length - 1].len += len; else ev.push({ m: x.rest ? null : x.midi, len }); }); return { ev, first: bars[0].reduce((a, x) => a + Math.round(x.beats * 4), 0) }; }
+function fromEvents(ev, ts, key, first) { const bl = Math.max(1, Math.round(ts[0] * 16 / ts[1])), f = fifthsOf(key), bars = [], map = []; let cur = [], room = first > 0 && first < bl ? first : bl;
+  ev.forEach((e, ei) => { let left = e.len; while (left > 0) { const take = Math.min(left, room), ps = OQImport.pieces(take), nm = e.m == null ? 'r' : OQImport.spell(e.m, f);
+    ps.forEach((d, i) => { cur.push(nm + ':' + d + (e.m != null && (i < ps.length - 1 || left > take) ? '~' : '')); map.push(ei); }); left -= take; room -= take; if (!room) { bars.push(cur.join(' ')); cur = []; room = bl; } } });
+  if (cur.length) bars.push(cur.join(' ')); return { n: bars.join(' | '), map }; }
+function noteEditor(tools, sc, song, onChange) {
+  let { ev, first } = toEvents(song.n), sel = 0, map = [], hist = [];
+  tools.hidden = false;
+  tools.innerHTML = `<div class="ed-head"><b id="edN">–</b><span class="small" id="edD"></span></div>
+    <div class="ed-row"><button class="btn" data-a="down" title="Medio tono más grave (↓)">− ½ tono</button><button class="btn" data-a="up" title="Medio tono más agudo (↑)">+ ½ tono</button><button class="btn" data-a="o-" title="Una octava más grave (Mayús + ↓)">− octava</button><button class="btn" data-a="o+" title="Una octava más aguda (Mayús + ↑)">+ octava</button><button class="btn" data-a="rest" id="edR">Hacer silencio</button></div>
+    <div class="ed-row ed-durs" role="group" aria-label="Duración">${DORD.map((d, i) => `<button class="btn" data-d="${d}" title="${DNAME[d]} (${i + 1})" aria-label="${DNAME[d]}"><span class="gly">${DGLY[d]}</span></button>`).join('')}</div>
+    <div class="ed-row"><button class="btn" data-a="prev" title="Nota anterior (←)" aria-label="Nota anterior">←</button><button class="btn" data-a="next" title="Nota siguiente (→)" aria-label="Nota siguiente">→</button><button class="btn" data-a="dup" title="Añade otra nota igual detrás (Insert)">Añadir otra igual</button><button class="btn" data-a="del" title="Borrar (Supr)">Borrar</button><button class="btn" data-a="undo" title="Deshacer (Ctrl + Z)" id="edU" disabled>Deshacer</button></div>
+    <p class="small" style="margin:6px 0 0">Toca una nota del pentagrama para elegirla. Los compases y las ligaduras se rehacen solos. En el ordenador: ↑ ↓ medio tono (con Mayús, octava), ← → otra nota, 1–8 duración, Supr borra, Ctrl + Z deshace.</p>`;
+  const draw = () => { const r = fromEvents(ev, song.ts, song.key, first); map = r.map; song.n = r.n; renderScore(sc, { bars: parseSong(r.n), ts: song.ts, key: song.key });
+    $$('.nt', sc).forEach(g => g.classList.toggle('sel', map[+g.dataset.i] === sel)); const e = ev[sel], d = DORD.find(k => LEN[k] === e.len);
+    $('#edN', tools).textContent = e.m == null ? 'Silencio' : nameOf(PM(e.m)); $('#edD', tools).textContent = d ? DNAME[d] : (e.len / 4).toString().replace('.', ',') + ' tiempos';
+    $('#edR', tools).textContent = e.m == null ? 'Hacer nota' : 'Hacer silencio'; $$('[data-d]', tools).forEach(b => b.setAttribute('aria-pressed', String(LEN[b.dataset.d] === e.len))); $('#edU', tools).disabled = !hist.length;
+    const g = $(`.nt.sel`, sc); if (g && sc.scrollWidth > sc.clientWidth) { const r2 = g.getBoundingClientRect(), r1 = sc.getBoundingClientRect(); if (r2.left < r1.left || r2.right > r1.right) sc.scrollLeft += r2.left - r1.left - r1.width / 2; } };
+  const change = f => { const snap = JSON.stringify({ ev, sel }); if (f() === false) return; hist.push(snap); if (hist.length > 200) hist.shift(); draw(); onChange(song.n); const m = ev[sel].m; if (m != null) playNote(m, .45); };
+  const lastPitch = i => { for (let k = i; k >= 0; k--) if (ev[k].m != null) return ev[k].m; for (let k = i; k < ev.length; k++) if (ev[k].m != null) return ev[k].m; return 76; };
+  const pitch = d => change(() => { const e = ev[sel]; if (e.m == null) return false; const m = e.m + d; if (m < 69 || m > 89) { toast('Esa nota no cabe en tu ocarina (de La4 a Fa6)'); return false; } e.m = m; });
+  const act = a => { switch (a) {
+    case 'up': return pitch(1); case 'down': return pitch(-1); case 'o+': return pitch(12); case 'o-': return pitch(-12);
+    case 'rest': return change(() => { const e = ev[sel]; e.m = e.m == null ? lastPitch(sel) : null; });
+    case 'prev': if (sel > 0) { sel--; draw(); if (ev[sel].m != null) playNote(ev[sel].m, .35); } return;
+    case 'next': if (sel < ev.length - 1) { sel++; draw(); if (ev[sel].m != null) playNote(ev[sel].m, .35); } return;
+    case 'dup': return change(() => { ev.splice(sel + 1, 0, { ...ev[sel] }); sel++; });
+    case 'del': return change(() => { if (ev.length < 2) { toast('La canción necesita al menos una nota'); return false; } ev.splice(sel, 1); if (sel >= ev.length) sel = ev.length - 1; });
+    case 'undo': { const h = hist.pop(); if (!h) return; ({ ev, sel } = JSON.parse(h)); draw(); onChange(song.n); return; } } };
+  const dur = d => change(() => { if (ev[sel].len === LEN[d]) return false; ev[sel].len = LEN[d]; });
+  tools.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.a) act(b.dataset.a); else if (b.dataset.d) dur(b.dataset.d); };
+  const pick = e => { const g = e.target.closest('.nt'); if (!g) return; e.stopPropagation(); sel = map[+g.dataset.i] ?? sel; draw(); if (ev[sel].m != null) playNote(ev[sel].m, .4); };
+  sc.addEventListener('click', pick, true); sc.classList.add('editing');
+  const key = e => { const t = e.target; if (t && (/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable) || e.altKey || e.metaKey) return;
+    const k = e.key; let a = null;
+    if ((e.ctrlKey) && (k === 'z' || k === 'Z')) a = 'undo'; else if (e.ctrlKey) return;
+    else if (k === 'ArrowUp') a = e.shiftKey ? 'o+' : 'up'; else if (k === 'ArrowDown') a = e.shiftKey ? 'o-' : 'down'; else if (k === 'ArrowLeft') a = 'prev'; else if (k === 'ArrowRight') a = 'next';
+    else if (k === 'Delete' || k === 'Backspace') a = 'del'; else if (k === 'Insert') a = 'dup'; else if (k === 'r' || k === 'R') a = 'rest';
+    else if (/^[1-8]$/.test(k)) { e.preventDefault(); dur(DORD[+k - 1]); return; }
+    if (a) { e.preventDefault(); act(a); } };
+  document.addEventListener('keydown', key);
+  draw();
+  return { draw, off() { document.removeEventListener('keydown', key); sc.removeEventListener('click', pick, true); sc.classList.remove('editing'); tools.hidden = true; tools.innerHTML = ''; tools.onclick = null; } };
+}
+
+/* importar un MIDI, un MusicXML o una grabación ya analizada: elegir pista, cómo sacar la melodía, transporte y fragmento; escuchar, corregir notas y guardar */
+function importView(el, onSaved, onBack, pre = {}) { let src = null, res = null, sp = 0, ed = null, prevVals = null;
+  const fromAudio = !!pre.src, txt = fromAudio && pre.src.kind === 'Texto', tapped = txt && !!pre.src.audio;
+  el.innerHTML = `<button class="ghost" id="iBack">${txt ? '← Pegar notas' : fromAudio ? '← Sacar de oído' : '← Canciones'}</button><h1>${txt ? 'Tus notas en la partitura' : fromAudio ? 'Pasar la grabación a partitura' : 'Importar una canción'}</h1>
+   ${txt ? `<p class="mut">${tapped ? 'Este es el ritmo que has marcado, cuadrado a semicorcheas. Si sale raro, prueba otro tempo o compás.' : 'Todas las notas van como negras.'} Pulsa «Corregir notas» para cambiar duraciones o lo que haga falta, escúchala y guárdala.</p>` : fromAudio ? '<p class="mut">Estas son las notas que he oído. Ajusta el tempo hasta que el ritmo cuadre, escúchalo y corrige las notas que estén mal antes de guardarla.</p>' : `<p class="mut">Sube un MIDI (.mid) o una partitura MusicXML (.musicxml, .xml o .mxl, por ejemplo exportada desde MuseScore). La app saca la melodía y la ajusta a tu ocarina. ¿Tienes un audio? Usa <button class="link" id="iEar" type="button">Sacar de oído</button>.</p>
+   <div class="drop" id="iDrop"><b>Arrastra aquí el archivo</b><button class="btn" id="iPick" type="button">Elegir archivo</button><input type="file" id="iF" accept=".mid,.midi,.kar,.musicxml,.xml,.mxl" hidden><span class="small">La canción se guarda solo en este navegador${LOCAL ? '. Deja tus archivos en la carpeta «mis-canciones»: no se suben a GitHub' : ''}.</span></div>`}
    <p class="err" id="iE" aria-live="polite"></p>
    <div id="iBox" hidden><div class="card"><div class="imp-grid">
-     <label>Título<input id="iT" maxlength="80"></label><label>Pista con la melodía<select id="iP"></select></label><label>Transportar<select id="iS"></select></label>
-     <label>Desde el compás<select id="iA"></select></label><label>Hasta el compás<select id="iB"></select></label><label>Tempo (negras por minuto)<input id="iTe" type="number" min="40" max="200"></label></div>
+     <label>Título<input id="iT" maxlength="80"></label><label>Pista con la melodía<select id="iP"></select></label>
+     <label>Cómo sacar la melodía<select id="iM"><option value="linea">Seguir la línea de la melodía (recomendado)</option><option value="aguda">La nota más aguda en cada momento</option></select></label>
+     <label>Transportar<select id="iS"></select></label><label>Compás<select id="iTs"></select></label>
+     <label>Desde el compás<select id="iA"></select></label><label>Hasta el compás<select id="iB"></select></label>
+     <label>Tempo (negras por minuto)<input id="iTe" type="number" min="40" max="200"></label></div>
+    <label class="row" style="font-weight:400"><input type="checkbox" id="iC" checked> Limpiar trémolos, notas repetidas muy rápidas y adornos</label>
+    ${fromAudio && (!txt || tapped) ? '<p class="small" id="iTeH">Si el ritmo sale raro (todo corcheas o todo blancas), prueba con <button class="link" type="button" data-tm=".5">la mitad</button> o <button class="link" type="button" data-tm="2">el doble</button> del tempo.</p>' : ''}
     <p class="small" id="iInfo" style="margin:4px 0 0"></p><ul class="warns" id="iW"></ul></div>
-    <div class="row" style="margin:14px 0"><button class="big" id="iSave">Guardar canción</button><button class="btn" id="iHear">Escuchar</button></div><div class="score" id="iSc"></div></div>`;
+    <div class="row" style="margin:14px 0"><button class="big" id="iSave">Guardar canción</button><button class="btn" id="iHear">Escuchar</button><button class="btn" id="iEd" aria-pressed="false">Corregir notas</button></div>
+    <div class="card ed-tools" id="iTools" hidden></div><div class="score" id="iSc"></div></div>`;
   const E = $('#iE', el), q = s => $(s, el);
   const shLbl = k => !k ? 'Sin transportar' : (k > 0 ? '+' : '−') + Math.abs(k) + (Math.abs(k) === 12 ? ' (una octava ' + (k > 0 ? 'arriba)' : 'abajo)') : Math.abs(k) === 24 ? ' (dos octavas ' + (k > 0 ? 'arriba)' : 'abajo)') : ' semitonos');
   const stopHear = () => { if (sp) { cancelAnimationFrame(sp); sp = 0; } hush(); const b = q('#iHear'); if (b) b.textContent = 'Escuchar'; };
-  const opts = () => ({ part: q('#iP').value === 'all' ? 'all' : +q('#iP').value, shift: q('#iS').value || 'auto', from: +q('#iA').value || 0, to: +q('#iB').value, tempo: +q('#iTe').value || null });
+  const IDS = ['#iP', '#iM', '#iS', '#iTs', '#iA', '#iB', '#iTe', '#iC'], vals = () => IDS.map(s => q(s).type === 'checkbox' ? q(s).checked : q(s).value);
+  const setVals = v => IDS.forEach((s, i) => { if (q(s).type === 'checkbox') q(s).checked = v[i]; else q(s).value = v[i]; });
+  const opts = () => ({ part: q('#iP').value === 'all' ? 'all' : +q('#iP').value, mode: q('#iM').value, clean: q('#iC').checked, ts: q('#iTs').value.split('/').map(Number), shift: q('#iS').value || 'auto', from: +q('#iA').value || 0, to: +q('#iB').value, tempo: +q('#iTe').value || null });
   const fillShift = () => { const s = q('#iS'), cur = s.value || 'auto', fits = new Set(res ? res.fits : []); let h = '<option value="auto">Automático (recomendado)</option>'; for (let k = 24; k >= -24; k--) h += `<option value="${k}">${shLbl(k)}${fits.has(k) ? ' · cabe entera' : ''}</option>`; s.innerHTML = h; s.value = cur; };
-  const ranges = () => { let full; try { full = OQImport.build(src, { part: opts().part, shift: 'auto' }); } catch (x) { E.textContent = x.message; return false; } const o = Array.from({ length: full.total }, (_, i) => `<option value="${i}">${i + 1}</option>`).join(''); q('#iA').innerHTML = o; q('#iB').innerHTML = o; q('#iA').value = '0'; q('#iB').value = String(Math.min(full.total - 1, 99)); return true; };
-  const compute = () => { stopHear(); E.textContent = ''; try { res = OQImport.build(src, opts()); res.bars = parseSong(res.n); } catch (x) { res = null; E.textContent = x.user ? x.message : 'No se pudo convertir: ' + x.message; q('#iSave').disabled = true; q('#iSc').innerHTML = ''; return; }
-    q('#iSave').disabled = false; fillShift();
+  const ranges = () => { let full; try { full = OQImport.build(src, { ...opts(), shift: 'auto', from: null, to: null }); } catch (x) { E.textContent = x.message; return false; } const o = Array.from({ length: full.total }, (_, i) => `<option value="${i}">${i + 1}</option>`).join(''); q('#iA').innerHTML = o; q('#iB').innerHTML = o; q('#iA').value = '0'; q('#iB').value = String(Math.min(full.total - 1, 99)); return true; };
+  const edOff = () => { if (ed) { ed.off(); ed = null; } q('#iEd').setAttribute('aria-pressed', 'false'); q('#iEd').textContent = 'Corregir notas'; };
+  const draw = () => { if (!res) return; if (ed) ed.draw(); else renderScore(q('#iSc'), { bars: res.bars, ts: res.ts, key: res.key }); };
+  const compute = () => { stopHear(); edOff(); E.textContent = ''; try { res = OQImport.build(src, opts()); res.bars = parseSong(res.n); } catch (x) { res = null; E.textContent = x.user ? x.message : 'No se pudo convertir: ' + x.message; q('#iSave').disabled = true; q('#iSc').innerHTML = ''; return; }
+    q('#iSave').disabled = false; fillShift(); prevVals = vals();
     q('#iInfo').textContent = `${res.notes} notas · compases ${res.from + 1} a ${res.to + 1} de ${res.total} · de ${nameOf(PM(res.lo))} a ${nameOf(PM(res.hi))} · ${res.ts.join('/')} · ${res.fifths ? Math.abs(res.fifths) + (res.fifths > 0 ? ' ♯' : ' ♭') : 'sin alteraciones'}${q('#iS').value === 'auto' ? ' · transporte: ' + shLbl(res.shift).toLowerCase() : ''}`;
-    q('#iW').innerHTML = res.warns.map(w => `<li>${esc(w)}</li>`).join(''); renderScore(q('#iSc'), { bars: res.bars, ts: res.ts, key: res.key }); };
-  const load = async f => { stopHear(); q('#iBox').hidden = true; if (!f) return; E.textContent = 'Leyendo…'; try { src = await OQImport.read(f); } catch (x) { src = null; E.textContent = x && x.user ? x.message : 'No se pudo leer el archivo. ¿Es un MIDI o un MusicXML?'; return; } E.textContent = '';
-    q('#iT').value = src.title; q('#iTe').value = clamp(Math.round(src.tempo), 40, 200);
-    q('#iP').innerHTML = src.parts.map((p, i) => `<option value="${i}"${p.drum ? ' disabled' : ''}>${esc(p.name)} · ${p.notes.length} notas</option>`).join('') + (src.parts.filter(p => !p.drum).length > 1 ? '<option value="all">Todas juntas (la nota más aguda)</option>' : '');
-    q('#iP').value = String(src.best); q('#iS').innerHTML = '<option value="auto">Automático (recomendado)</option>'; q('#iS').value = 'auto'; if (!ranges()) return; q('#iBox').hidden = false; compute(); };
-  q('#iBack').onclick = () => { stopHear(); onBack(); }; q('#iPick').onclick = () => q('#iF').click(); q('#iF').onchange = e => load(e.target.files[0]);
-  const dz = q('#iDrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over'); dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) load(f); };
-  q('#iP').onchange = () => { q('#iS').value = 'auto'; if (ranges()) compute(); }; q('#iS').onchange = compute; q('#iTe').onchange = compute;
-  q('#iA').onchange = () => { if (+q('#iA').value > +q('#iB').value) q('#iB').value = q('#iA').value; compute(); }; q('#iB').onchange = () => { if (+q('#iB').value < +q('#iA').value) q('#iA').value = q('#iB').value; compute(); };
-  q('#iHear').onclick = () => { if (sp) { stopHear(); return; } if (!res) return; const flat = res.bars.flat(), pl = plays(flat), ch = {}, a = ac(), spb = 60 / res.tempo; pl.forEach(x => ch[x.i] = x.beats); let t = a.currentTime + .1; flat.forEach((n, i) => { if (!n.rest && !n.cont) tone(n.midi, t, ch[i] * spb * .92); t += n.beats * spb; }); const end = t; q('#iHear').textContent = 'Parar'; const tick = () => { if (ac().currentTime < end) sp = requestAnimationFrame(tick); else stopHear(); }; sp = requestAnimationFrame(tick); };
-  q('#iSave').onclick = () => { if (!res) return; stopHear(); const s = { id: 'p' + Date.now().toString(36), t: q('#iT').value.trim().slice(0, 80) || src.title || 'Canción importada', n: res.n, ts: res.ts, key: res.key, tempo: res.tempo, src: src.kind }; st.propias.push(s); if (!save()) { st.propias.pop(); E.textContent = 'No queda espacio en el navegador para guardar la canción. Prueba con un fragmento más corto o borra alguna canción tuya.'; return; } toast('Canción guardada'); onSaved(s.id); };
-  const ro = new ResizeObserver(() => { if (res && !q('#iBox').hidden) renderScore(q('#iSc'), { bars: res.bars, ts: res.ts, key: res.key }); }); ro.observe(q('#iSc'));
-  return () => { stopHear(); ro.disconnect(); }; }
+    q('#iW').innerHTML = res.warns.map(w => `<li>${esc(w)}</li>`).join(''); draw(); };
+  /* si ya has corregido notas, cambiar una opción las vuelve a sacar del archivo: se pregunta antes */
+  const guard = f => () => { if (res && res.edited && !confirm('Si cambias esto, la partitura se vuelve a sacar del archivo y se pierden las notas que has corregido. ¿Seguir?')) { setVals(prevVals); return; } f(); };
+  const retempo = () => { if (!src.audio) return; const t = clamp(Math.round(+q('#iTe').value || src.tempo), 40, 200); q('#iTe').value = t; src.tempo = t; src.parts[0].notes = OQAudio.toBeats(src.audio.notes, t); };
+  const tsOpts = ts => { const l = [[2, 4], [3, 4], [4, 4], [6, 8], [3, 8], [12, 8], [2, 2]]; if (!l.some(x => x[0] === ts[0] && x[1] === ts[1])) l.unshift(ts); q('#iTs').innerHTML = l.map(x => `<option>${x.join('/')}</option>`).join(''); q('#iTs').value = ts.join('/'); };
+  const show = s => { src = s; q('#iT').value = src.title; q('#iTe').value = clamp(Math.round(src.tempo), 40, 200); tsOpts(src.ts); if (src.audio) retempo();
+    q('#iP').innerHTML = src.parts.map((p, i) => `<option value="${i}"${p.drum ? ' disabled' : ''}>${esc(p.name)} · ${p.notes.length} notas</option>`).join('') + (src.parts.filter(p => !p.drum && !p.hand).length > 1 ? '<option value="all">Todas juntas</option>' : '');
+    q('#iP').value = String(src.best); q('#iM').value = 'linea'; q('#iC').checked = true; q('#iS').innerHTML = '<option value="auto">Automático (recomendado)</option>'; q('#iS').value = 'auto'; if (!ranges()) return; q('#iBox').hidden = false; compute(); };
+  const load = async f => { stopHear(); q('#iBox').hidden = true; if (!f) return;
+    if (!/\.(mid|midi|kar|rmi|musicxml|xml|mxl)$/i.test(f.name) && ((/^audio\//.test(f.type) && !/midi/i.test(f.type)) || /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|webm|weba)$/i.test(f.name))) { if (pre.onAudio) pre.onAudio(f); return; }
+    E.textContent = 'Leyendo…'; let s; try { s = await OQImport.read(f); } catch (x) { E.textContent = x && x.user ? x.message : 'No se pudo leer el archivo. ¿Es un MIDI o un MusicXML?'; return; } E.textContent = ''; res = null; show(s); };
+  q('#iBack').onclick = () => { stopHear(); onBack(); };
+  if (!fromAudio) { q('#iPick').onclick = () => q('#iF').click(); q('#iF').onchange = e => load(e.target.files[0]); q('#iEar').onclick = () => { stopHear(); pre.onAudio && pre.onAudio(null); };
+    const dz = q('#iDrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over'); dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) load(f); }; }
+  q('#iP').onchange = guard(() => { q('#iS').value = 'auto'; if (ranges()) compute(); }); q('#iM').onchange = guard(() => { if (ranges()) compute(); }); q('#iC').onchange = guard(() => { if (ranges()) compute(); });
+  q('#iTs').onchange = guard(() => { if (ranges()) compute(); }); q('#iS').onchange = guard(compute);
+  q('#iTe').onchange = guard(() => { if (src.audio) { retempo(); if (ranges()) compute(); } else compute(); });
+  $$('[data-tm]', el).forEach(b => b.onclick = guard(() => { q('#iTe').value = clamp(Math.round(+q('#iTe').value * +b.dataset.tm), 40, 200); retempo(); if (ranges()) compute(); }));
+  q('#iA').onchange = guard(() => { if (+q('#iA').value > +q('#iB').value) q('#iB').value = q('#iA').value; compute(); }); q('#iB').onchange = guard(() => { if (+q('#iB').value < +q('#iA').value) q('#iA').value = q('#iB').value; compute(); });
+  q('#iHear').onclick = () => { if (sp) { stopHear(); return; } if (!res) return; const flat = res.bars.flat(), pl = plays(flat), ch = {}, a = ac(), spb = 60 / (+q('#iTe').value || res.tempo); pl.forEach(x => ch[x.i] = x.beats); let t = a.currentTime + .1; flat.forEach((n, i) => { if (!n.rest && !n.cont) tone(n.midi, t, ch[i] * spb * .92); t += n.beats * spb; }); const end = t; q('#iHear').textContent = 'Parar'; const tick = () => { if (ac().currentTime < end) sp = requestAnimationFrame(tick); else stopHear(); }; sp = requestAnimationFrame(tick); };
+  q('#iEd').onclick = () => { if (!res) return; if (ed) { edOff(); draw(); return; } stopHear(); const song = { n: res.n, ts: res.ts, key: res.key };
+    ed = noteEditor(q('#iTools'), q('#iSc'), song, n => { res.n = n; res.bars = parseSong(n); res.edited = true; }); q('#iEd').setAttribute('aria-pressed', 'true'); q('#iEd').textContent = 'Dejar de corregir'; };
+  q('#iSave').onclick = () => { if (!res) return; stopHear(); const s = { id: 'p' + Date.now().toString(36), t: q('#iT').value.trim().slice(0, 80) || src.title || 'Canción importada', n: res.n, ts: res.ts, key: res.key, tempo: clamp(+q('#iTe').value || res.tempo, 40, 200), src: src.kind }; st.propias.push(s); if (!save()) { st.propias.pop(); E.textContent = 'No queda espacio en el navegador para guardar la canción. Prueba con un fragmento más corto o borra alguna canción tuya.'; return; } edOff(); toast('Canción guardada'); onSaved(s.id); };
+  const ro = new ResizeObserver(() => { if (res && !q('#iBox').hidden) draw(); }); ro.observe(q('#iSc'));
+  if (fromAudio) show(pre.src);
+  return () => { stopHear(); edOff(); ro.disconnect(); }; }
+
+/* ---------- Sacar de oído: escuchar una grabación despacio, en bucle, viendo qué nota suena; y pasarla a partitura ---------- */
+const EAR = { file: null, name: '', buf: null, an: null, mono: null, poly: null, url: '', A: null, B: null, loop: false, speed: 100, shift: 'auto', t: 0 };
+const fmtT = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), x = s - 60 * m; return m + ':' + (x < 10 ? '0' : '') + x.toFixed(1).replace('.', ','); };
+const BLACK = [1, 3, 6, 8, 10];
+/* transporte para que la grabación caiga en la ocarina: el que más tiempo deja dentro, con menos alteraciones y moviendo poco */
+function earShift(ns) { if (!ns.length) return 0; let best = 0, bv = -1e9; for (let k = -36; k <= 36; k++) { let inT = 0, bl = 0; ns.forEach(n => { const m = n.midi + k; if (m >= 69 && m <= 89) inT += n.d; if (BLACK.includes(((m % 12) + 12) % 12)) bl += n.d; }); const v = inT * 10 - bl * 2 - Math.abs(k) * .01 - (k % 12 ? .05 : 0); if (v > bv) { bv = v; best = k; } } return best; }
+function earView(el, nav, file) { let au = null, raf = 0, rec = null, recT = 0, micOff = null, drag = null, prog = '', busy = false, meM = null;
+  el.innerHTML = `<button class="ghost" id="eBack">← Canciones</button><h1>Sacar de oído</h1>
+    <p class="mut">Abre una grabación o graba con el micrófono. Escúchala más despacio sin que cambie el tono, repite un trozo en bucle y mira qué nota suena en cada momento y cómo se toca. Cuando la tengas, pásala a partitura y corrígela.</p>
+    <div class="drop" id="eDrop"><b>Arrastra aquí el audio</b><div class="row" style="justify-content:center"><button class="btn" id="ePick" type="button">Elegir audio</button><button class="btn" id="eRec" type="button">Grabar con el micrófono</button></div><input type="file" id="eF" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" hidden><span class="small">MP3, WAV, OGG, M4A, FLAC… Funciona mejor con un solo instrumento o una voz (una flauta, una ocarina, silbando, cantando). El audio no sale de este navegador.</span></div>
+    <p class="err" id="eE" aria-live="polite"></p><p class="small" id="eProg" aria-live="polite"></p>
+    <div id="eBox" hidden>
+     <div class="card ear"><div class="ear-head"><b id="eName"></b><span class="small" id="eMeta"></span></div>
+      <canvas id="eRoll" class="ear-roll" aria-label="Notas de la grabación: arrastra para elegir un trozo, toca para ir a ese momento"></canvas>
+      <canvas id="eOver" class="ear-over" aria-label="Toda la grabación: toca para ir a ese momento"></canvas>
+      <div class="row ear-ctl"><button class="big" id="ePlay">Reproducir</button><button class="btn" id="eBack5" title="Atrás 3 segundos">−3 s</button><button class="btn" id="eHome" title="Al principio del trozo">Al principio</button><span class="ear-time" id="eTime">0:00,0</span></div>
+      <div class="ear-grid">
+       <label><span>Velocidad: <b id="eSpV">100 %</b></span><input type="range" id="eSp" min="25" max="100" step="5" value="100" aria-label="Velocidad"><span class="small">El tono no cambia.</span></label>
+       <div><span class="lbl">Repetir un trozo (A–B)</span><div class="row"><button class="btn" id="eA">Marcar A</button><button class="btn" id="eB">Marcar B</button><button class="btn" id="eLoop" aria-pressed="false">Repetir</button><button class="ghost" id="eClr">Quitar</button></div><span class="small" id="eAB">También puedes arrastrar sobre las notas.</span></div>
+       <label>Transportar a tu ocarina<select id="eSh"></select><span class="small" id="eShI"></span></label>
+      </div></div>
+     <div class="pair"><div><p class="eyebrow">Suena ahora</p><div class="target"><b id="eN">–</b><span id="eN2"></span></div><p class="small" id="eH"></p>
+       <label class="row" style="font-weight:400"><input type="checkbox" id="eMe"> Escucharme también (mejor con auriculares)</label><p class="ear-me" id="eMeL" aria-live="polite"></p></div><div id="eOca">${oca([])}</div></div>
+     <div class="card"><b>Pasar a partitura</b><p class="small" id="eCI" style="margin:4px 0 10px"></p>
+      <div class="imp-grid"><label>Tipo de grabación<select id="eMode"><option value="mono">Un instrumento o una voz (rápido)</option><option value="poly">Con acompañamiento (Basic Pitch, más lento)</option></select></label></div>
+      <div class="row"><button class="big" id="eConv">Pasar a partitura</button></div></div>
+    </div>`;
+  const q = s => $(s, el), E = q('#eE'), P2 = q('#eProg');
+  const notesNow = () => (EAR.mono ? EAR.mono.notes : []);
+  const shift = () => EAR.shift === 'auto' ? earShift(notesNow()) : +EAR.shift;
+  /* colores del tema ya resueltos (las variables usan light-dark(), que el canvas no entiende) */
+  const probe = document.createElement('i'); probe.hidden = true; el.appendChild(probe); let pal = {}, palT = 0;
+  const css = n => { const now = performance.now(); if (now - palT > 1000) { pal = {}; palT = now; } if (!pal[n]) { probe.style.color = `var(${n})`; pal[n] = getComputedStyle(probe).color; } return pal[n]; };
+  const cur = () => au ? au.currentTime : EAR.t;
+  const fillSh = () => { const a = earShift(notesNow()), lbl = k => !k ? 'Sin transportar' : (k > 0 ? '+' : '−') + Math.abs(k) + (Math.abs(k) % 12 ? ' semitonos' : Math.abs(k) === 12 ? ' (una octava)' : ' (dos octavas)');
+    let h = `<option value="auto">Automático (${lbl(a).toLowerCase()})</option>`; for (let k = 36; k >= -36; k--) h += `<option value="${k}">${lbl(k)}</option>`; q('#eSh').innerHTML = h; q('#eSh').value = String(EAR.shift);
+    const s = shift(), ns = notesNow(), out = ns.filter(n => n.midi + s < 69 || n.midi + s > 89).length; q('#eShI').textContent = !ns.length ? '' : out ? out + (out === 1 ? ' nota queda' : ' notas quedan') + ' fuera de la ocarina (en ámbar).' : 'Todas las notas caben en la ocarina.'; };
+  const abText = () => { const a = EAR.A, b = EAR.B; q('#eAB').textContent = a != null && b != null ? `Trozo de ${fmtT(a)} a ${fmtT(b)}${EAR.loop ? ' · se repite' : ''}` : a != null ? 'A en ' + fmtT(a) + '. Marca B donde acaba el trozo.' : 'También puedes arrastrar sobre las notas.'; q('#eLoop').setAttribute('aria-pressed', String(EAR.loop)); q('#eLoop').disabled = !(a != null && b != null);
+    const ns = notesNow(), sel = a != null && b != null; q('#eCI').textContent = (sel ? `Se pasa el trozo A–B (${fmtT(a)} a ${fmtT(b)}).` : 'Se pasa toda la grabación; para pasar solo un trozo, márcalo con A y B.') + (EAR.mono ? ` He oído ${ns.length} notas${EAR.mono.tune ? `; la grabación está ${Math.abs(EAR.mono.tune)} cents ${EAR.mono.tune > 0 ? 'alta' : 'baja'} y lo he corregido` : ''}.` : ''); };
+  /* --- dibujo: una ventana de 10 s que sigue la reproducción, con las notas (ya transportadas) y la curva de altura --- */
+  const WS = () => Math.min(10, Math.max(2, EAR.buf ? EAR.buf.duration : 10)); let vs = 0;
+  const yRange = () => { const s = shift(), ns = notesNow(); if (!ns.length) return [67, 91]; let lo = 200, hi = 0; ns.forEach(n => { lo = Math.min(lo, n.midi + s); hi = Math.max(hi, n.midi + s); }); lo -= 2; hi += 2; if (hi - lo < 14) { const c = (lo + hi) / 2; lo = Math.round(c - 7); hi = lo + 14; } return [Math.max(lo, 21), Math.min(hi, 120)]; };
+  const fit = cv => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1, w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h, d]; };
+  const drawAll = () => { if (!EAR.buf) return; const cv = q('#eRoll'), g = cv.getContext('2d'), [W, H, d] = fit(cv), dur = EAR.buf.duration, ws = WS(), t = cur();
+    if (t < vs + ws * .1 || t > vs + ws * .8) vs = Math.max(0, Math.min(dur - ws, t - ws * .25));
+    const s = shift(), [lo, hi] = yRange(), xOf = x => (x - vs) / ws * W, yOf2 = m => H - (m - lo + .5) / (hi - lo + 1) * H, rh = H / (hi - lo + 1);
+    const cy = css('--cyan'), tx = css('--text-3'), bd = css('--border'), wn = css('--warn'), bgc = css('--cyan-bg'), tx1 = css('--text');
+    g.clearRect(0, 0, W, H);
+    /* franja de la ocarina y líneas en cada Do */
+    g.fillStyle = bgc; g.globalAlpha = .35; g.fillRect(0, yOf2(89) - rh / 2, W, (89 - 69 + 1) * rh); g.globalAlpha = 1;
+    g.font = `${11 * d}px Figtree, sans-serif`; g.textBaseline = 'middle';
+    for (let m = lo; m <= hi; m++) if (m % 12 === 0) { const y = yOf2(m); g.strokeStyle = bd; g.lineWidth = d; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.fillStyle = tx; g.fillText(nameOf(PM(m)), 4 * d, y - 7 * d); }
+    /* trozo A–B */
+    if (EAR.A != null) { const a = xOf(EAR.A), b = EAR.B != null ? xOf(EAR.B) : a + 2 * d; g.fillStyle = cy; g.globalAlpha = .12; g.fillRect(a, 0, b - a, H); g.globalAlpha = .8; g.fillRect(a, 0, 2 * d, H); if (EAR.B != null) g.fillRect(b - 2 * d, 0, 2 * d, H); g.globalAlpha = 1; }
+    if (drag && drag.moved) { const a = xOf(Math.min(drag.t0, drag.t1)), b = xOf(Math.max(drag.t0, drag.t1)); g.fillStyle = cy; g.globalAlpha = .18; g.fillRect(a, 0, b - a, H); g.globalAlpha = 1; }
+    /* curva de altura */
+    const an = EAR.an; if (an) { g.fillStyle = tx; g.globalAlpha = .5; const i0 = Math.max(0, Math.floor(vs / an.hop)), i1 = Math.min(an.n - 1, Math.ceil((vs + ws) / an.hop)), tune = EAR.mono ? EAR.mono.tune / 100 : 0;
+      for (let i = i0; i <= i1; i++) { if (!an.f0[i] || an.ap[i] > .35) continue; const m = an.f0[i] - tune + s; if (m < lo - .5 || m > hi + .5) continue; g.fillRect(xOf(i * an.hop), yOf2(m) - d, Math.max(d, an.hop / ws * W), 2 * d); } g.globalAlpha = 1; }
+    /* notas */
+    notesNow().forEach(n => { if (n.t + n.d < vs || n.t > vs + ws) return; const m = n.midi + s, x = xOf(n.t), w = Math.max(2 * d, n.d / ws * W - d), y = yOf2(m) - rh * .42, on = t >= n.t && t < n.t + n.d;
+      g.fillStyle = m < 69 || m > 89 ? wn : cy; g.globalAlpha = on ? 1 : .7; g.beginPath(); (g.roundRect ? g.roundRect(x, y, w, rh * .84, Math.min(4 * d, rh * .4)) : g.rect(x, y, w, rh * .84)); g.fill(); g.globalAlpha = 1;
+      if (w > 30 * d && rh > 9 * d) { g.fillStyle = css('--on-cyan'); g.font = `500 ${Math.min(11 * d, rh * .7)}px Figtree, sans-serif`; g.fillText(nameOf(PM(m)), x + 4 * d, yOf2(m)); } });
+    /* posición */
+    const px = xOf(t); g.fillStyle = tx1; g.fillRect(px - d, 0, 2 * d, H);
+    /* vista general */
+    const ov = q('#eOver'), o = ov.getContext('2d'), [OW, OH] = fit(ov); o.clearRect(0, 0, OW, OH); o.fillStyle = css('--surface-2'); o.fillRect(0, 0, OW, OH);
+    if (an) { o.fillStyle = tx; o.globalAlpha = .6; const st2 = Math.max(1, Math.floor(an.n / OW)); for (let x = 0; x < OW; x++) { const i = Math.floor(x / OW * an.n); let mx = -120; for (let k = i; k < Math.min(an.n, i + st2); k++) mx = Math.max(mx, an.db[k]); const hh = Math.max(0, (mx + 60) / 60) * OH; o.fillRect(x, (OH - hh) / 2, 1, hh); } o.globalAlpha = 1; }
+    o.strokeStyle = cy; o.lineWidth = d; o.strokeRect(vs / dur * OW, d / 2, ws / dur * OW, OH - d);
+    if (EAR.A != null && EAR.B != null) { o.fillStyle = cy; o.globalAlpha = .3; o.fillRect(EAR.A / dur * OW, 0, (EAR.B - EAR.A) / dur * OW, OH); o.globalAlpha = 1; }
+    o.fillStyle = tx1; o.fillRect(t / dur * OW - d, 0, 2 * d, OH); };
+  /* --- la nota que suena ahora y su digitación --- */
+  let lastN = undefined;
+  const nowNote = () => { const t = cur(), n = notesNow().find(x => t >= x.t && t < x.t + x.d); return n ? n.midi + shift() : null; };
+  const showNow = () => { const m = nowNote(); if (m !== lastN) { lastN = m; const s = shift();
+      if (m == null) { q('#eN').textContent = '–'; q('#eN2').textContent = ''; q('#eH').textContent = ''; setOca(q('#eOca'), []); }
+      else { q('#eN').textContent = nameOf(PM(m)); q('#eN2').textContent = s ? 'en la grabación, ' + nameOf(PM(m - s)) : ''; const ok = m >= 69 && m <= 89; q('#eH').textContent = ok ? holesText(m) : 'No cabe en tu ocarina: transporta o tócala una octava ' + (m > 89 ? 'más grave.' : 'más aguda.'); setOca(q('#eOca'), ok ? FING[m] : []); } }
+    q('#eTime').textContent = fmtT(cur()) + ' / ' + fmtT(EAR.buf ? EAR.buf.duration : 0); meShow(); };
+  const meShow = () => { const L = q('#eMeL'); if (!micOff) { L.textContent = ''; return; } const t = lastN; if (meM == null) { L.textContent = 'Te escucho…'; L.className = 'ear-me'; return; } const r = Math.round(meM); L.textContent = 'Tú: ' + nameOf(PM(r)) + (t != null ? (r === t ? ' ✓' : ' · tiene que sonar ' + nameOf(PM(t))) : ''); L.className = 'ear-me' + (t != null && r === t ? ' ok' : ''); };
+  const tick = () => { raf = requestAnimationFrame(tick); if (au && EAR.loop && EAR.A != null && EAR.B != null && !au.paused && au.currentTime >= EAR.B) au.currentTime = EAR.A; if (au) EAR.t = au.currentTime; drawAll(); showNow(); };
+  /* --- reproducción --- */
+  const mkAudio = () => { if (au) { au.pause(); au = null; } if (!EAR.url) return; au = new Audio(EAR.url); au.preload = 'auto'; ['preservesPitch', 'mozPreservesPitch', 'webkitPreservesPitch'].forEach(k => { if (k in au) au[k] = true; }); au.playbackRate = EAR.speed / 100; au.currentTime = EAR.t || 0;
+    au.onended = () => { q('#ePlay').textContent = 'Reproducir'; if (EAR.loop && EAR.A != null) { au.currentTime = EAR.A; au.play(); q('#ePlay').textContent = 'Pausa'; } }; au.onpause = () => { if (!au.ended) q('#ePlay').textContent = 'Reproducir'; }; au.onplay = () => q('#ePlay').textContent = 'Pausa'; };
+  const seek = t => { t = clamp(t, 0, EAR.buf ? EAR.buf.duration - .01 : 0); EAR.t = t; if (au) au.currentTime = t; };
+  const play = () => { if (!au) return; if (au.paused) { hush(); if (EAR.loop && EAR.A != null && EAR.B != null && (au.currentTime < EAR.A || au.currentTime >= EAR.B)) au.currentTime = EAR.A; au.playbackRate = EAR.speed / 100; au.play().catch(() => {}); } else au.pause(); };
+  /* --- cargar y analizar --- */
+  const reset = () => { if (EAR.url) URL.revokeObjectURL(EAR.url); Object.assign(EAR, { file: null, name: '', buf: null, an: null, mono: null, poly: null, url: '', A: null, B: null, loop: false, shift: 'auto', t: 0 }); };
+  const load = async f => { if (!f || busy) return; busy = true; E.textContent = ''; q('#eBox').hidden = true; if (au) { au.pause(); au = null; } reset();
+    try { P2.textContent = 'Leyendo el audio…'; const buf = await OQAudio.decode(ac(), f); EAR.file = f; EAR.name = f.name.replace(/\.[^.]+$/, '') || 'Grabación'; EAR.buf = buf; EAR.url = URL.createObjectURL(f);
+      EAR.an = await OQAudio.analyze(buf, p => P2.textContent = 'Buscando las notas… ' + Math.round(p * 100) + ' %'); EAR.mono = OQAudio.notes(EAR.an); P2.textContent = '';
+      if (!EAR.mono.notes.length) E.textContent = 'No he encontrado notas claras en el audio. ¿Es muy bajo o tiene mucho ruido? Si tiene acompañamiento, prueba «Con acompañamiento» al pasarlo a partitura.';
+      ready(); } catch (x) { reset(); P2.textContent = ''; E.textContent = x && x.user ? x.message : 'No se pudo abrir el audio: ' + (x && x.message || x); }
+    busy = false; };
+  const ready = () => { q('#eBox').hidden = false; q('#eName').textContent = EAR.name; q('#eMeta').textContent = ' · ' + fmtT(EAR.buf.duration).replace(/,\d$/, '') + (EAR.mono ? ' · ' + EAR.mono.notes.length + ' notas' : '');
+    q('#eSp').value = EAR.speed; q('#eSpV').textContent = EAR.speed + ' %'; mkAudio(); fillSh(); abText(); lastN = undefined; if (!raf) raf = requestAnimationFrame(tick); };
+  /* --- grabar con el micrófono --- */
+  const recStop = () => { if (rec && rec.state !== 'inactive') rec.stop(); };
+  q('#eRec').onclick = async () => { if (rec) { recStop(); return; } if (busy) return; E.textContent = '';
+    if (typeof MediaRecorder === 'undefined') { E.textContent = 'Este navegador no puede grabar audio. Graba con otra aplicación y abre aquí el archivo.'; return; }
+    const ok = await micStart(); if (!ok) { E.textContent = micMsg(); return; } if (au) au.pause();
+    const chunks = []; try { rec = new MediaRecorder(mic.stream); } catch (x) { E.textContent = 'No se pudo empezar a grabar.'; return; }
+    const t0 = Date.now(); rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => { clearInterval(recT); const type = rec.mimeType || 'audio/webm', d = new Date(); rec = null; q('#eRec').textContent = 'Grabar con el micrófono'; q('#eRec').classList.remove('rec'); if (!mic.subs.size) micStop();
+      if (!chunks.length) { E.textContent = 'La grabación está vacía.'; return; } const ext = /ogg/.test(type) ? 'ogg' : /mp4/.test(type) ? 'm4a' : 'webm';
+      load(new File(chunks, `Grabación ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}.${ext}`, { type })); };
+    rec.start(250); q('#eRec').classList.add('rec'); const upd = () => { const s = (Date.now() - t0) / 1000; q('#eRec').textContent = 'Parar (' + fmtT(s).replace(/,\d$/, '') + ')'; if (s >= 180) recStop(); }; upd(); recT = setInterval(upd, 250); };
+  /* --- controles --- */
+  q('#eBack').onclick = () => nav.back(); q('#ePick').onclick = () => q('#eF').click(); q('#eF').onchange = e => load(e.target.files[0]);
+  const dz = q('#eDrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = () => dz.classList.remove('over'); dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) load(f); };
+  q('#ePlay').onclick = play; q('#eBack5').onclick = () => seek(cur() - 3); q('#eHome').onclick = () => seek(EAR.A != null ? EAR.A : 0);
+  q('#eSp').oninput = e => { EAR.speed = +e.target.value; q('#eSpV').textContent = EAR.speed + ' %'; if (au) au.playbackRate = EAR.speed / 100; };
+  q('#eA').onclick = () => { EAR.A = cur(); if (EAR.B != null && EAR.B <= EAR.A + .1) EAR.B = null; abText(); };
+  q('#eB').onclick = () => { const t = cur(); if (EAR.A == null || t <= EAR.A + .1) { toast('Marca primero A, antes de B'); return; } EAR.B = t; EAR.loop = true; abText(); };
+  q('#eLoop').onclick = () => { EAR.loop = !EAR.loop; abText(); }; q('#eClr').onclick = () => { EAR.A = EAR.B = null; EAR.loop = false; abText(); };
+  q('#eSh').onchange = e => { EAR.shift = e.target.value === 'auto' ? 'auto' : +e.target.value; lastN = undefined; fillSh(); };
+  const tAt = (cv, e, full) => { const r = cv.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1); return full ? x * EAR.buf.duration : vs + x * WS(); };
+  const roll = q('#eRoll');
+  roll.onpointerdown = e => { if (!EAR.buf) return; roll.setPointerCapture(e.pointerId); drag = { t0: tAt(roll, e), t1: tAt(roll, e), moved: false, x: e.clientX }; };
+  roll.onpointermove = e => { if (!drag) return; drag.t1 = tAt(roll, e); if (Math.abs(e.clientX - drag.x) > 6) drag.moved = true; };
+  roll.onpointerup = e => { if (!drag) return; const d = drag; drag = null; if (d.moved && Math.abs(d.t1 - d.t0) > .15) { EAR.A = Math.max(0, Math.min(d.t0, d.t1)); EAR.B = Math.min(EAR.buf.duration, Math.max(d.t0, d.t1)); EAR.loop = true; abText(); seek(EAR.A); } else seek(d.t0); };
+  roll.onpointercancel = () => { drag = null; };
+  q('#eOver').onclick = e => { if (EAR.buf) seek(tAt(q('#eOver'), e, true)); };
+  q('#eMe').onchange = async e => { if (e.target.checked) { const ok = await micStart(); if (!ok) { e.target.checked = false; E.textContent = micMsg(); return; } meM = null; micOff = listen(m => { meM = m; }); } else { if (micOff) micOff(); micOff = null; meM = null; } meShow(); };
+  q('#eConv').onclick = async () => { if (!EAR.buf || busy) return; E.textContent = ''; if (au) au.pause(); const mode = q('#eMode').value; let ns;
+    if (mode === 'poly') { if (!EAR.poly) { busy = true; q('#eConv').disabled = true; try { EAR.poly = await OQAudio.polyphonic(EAR.buf, p => P2.textContent = 'Basic Pitch está escuchando la grabación… ' + Math.round(p * 100) + ' % (puede tardar un rato)', EAR.an); } catch (x) { E.textContent = x && x.user ? x.message : 'Basic Pitch no ha podido analizar el audio: ' + (x && x.message || x); } busy = false; q('#eConv').disabled = false; P2.textContent = ''; if (!EAR.poly) return; } ns = EAR.poly; }
+    else ns = notesNow();
+    const a = EAR.A != null && EAR.B != null ? EAR.A : 0, b = EAR.A != null && EAR.B != null ? EAR.B : EAR.buf.duration;
+    ns = ns.filter(n => n.t + n.d > a + .03 && n.t < b - .03).map(n => { const t = Math.max(n.t, a); return { t: t - a, d: Math.min(n.t + n.d, b) - t, midi: n.midi }; }).filter(n => n.d > .03);
+    if (ns.length < 2) { E.textContent = 'En ese trozo no hay notas suficientes.'; return; }
+    const tp = OQAudio.tempo(ns); nav.convert(OQAudio.source(EAR.name + (EAR.A != null && EAR.B != null ? ' (' + fmtT(a).replace(/,\d$/, '') + '–' + fmtT(b).replace(/,\d$/, '') + ')' : ''), ns, tp.bpm, { poly: mode === 'poly' })); };
+  const ro = new ResizeObserver(() => drawAll()); ro.observe(roll);
+  if (file) load(file); else if (EAR.buf) ready();
+  return () => { cancelAnimationFrame(raf); raf = 0; ro.disconnect(); if (au) { EAR.t = au.currentTime; au.pause(); au = null; } recStop(); clearInterval(recT); if (micOff) { micOff(); micOff = null; } }; }
+
+/* ---------- tablatura: cada nota con su digitación dibujada y el nombre debajo (como en las webs de tabs) ---------- */
+function tabOca(m) { const c = new Set(FING[m] || []), h = (k, [x, y, r]) => `<circle class="h${c.has(k) ? ' on' : ''}" cx="${x}" cy="${y}" r="${r < 10 ? r + 6 : r + 8}"/>`;
+  return `<svg viewBox="16 40 492 250" class="toca" aria-hidden="true"><path class="body" d="M118 150h64v62a10 10 0 0 1-10 10h-44a10 10 0 0 1-10-10z"/><path class="body" d="M26 120C26 72 120 52 262 52S498 72 498 120 404 178 262 178 26 166 26 120Z"/>${Object.entries(HOLES).map(([k, v]) => h(k, v)).join('')}${Object.entries(THUMB).map(([k, v]) => h(k, v)).join('')}</svg>`; }
+const durLbl = beats => { const d = DORD.find(k => LEN[k] === Math.round(beats * 4)); return d ? { g: DGLY[d], t: DNAME[d] } : { g: '', t: String(beats).replace('.', ',') + ' tiempos' }; };
+/* la canción entera en tablatura, compás a compás; las notas ligadas van en una sola tarjeta */
+function renderTab(el, song) { const flat = song.bars.flat(), pl = plays(flat), at = {}; pl.forEach(p => at[p.i] = p); let i0 = 0, h = '<div class="tab">';
+  song.bars.forEach(b => { h += '<div class="tbar">'; b.forEach(n => { const i = i0++, p = at[i];
+    if (n.rest) { const d = durLbl(n.beats); h += `<span class="trest" title="Silencio: ${esc(d.t.toLowerCase())}"><b>Silencio</b><span class="gly">${{ w: '𝄻', hd: '𝄼', h: '𝄼', qd: '𝄽', q: '𝄽', ed: '𝄾', e: '𝄾', s: '𝄿' }[n.d] || '𝄽'}</span></span>`; return; }
+    if (!p) return; const d = durLbl(p.beats);
+    h += `<button class="nt tcard" data-i="${i}" data-last="${p.last}" aria-label="${esc(nameOf(n))}, ${esc(d.t.toLowerCase())}" title="${esc(d.t)}">${tabOca(n.midi)}<b>${esc(nameOf(n))}</b><small class="gly">${d.g}</small></button>`; }); h += '</div>'; });
+  el.innerHTML = h + '</div>'; }
+
+/* ---------- Pegar notas: listas de notas en texto, sin octava ni ritmo (como en muchas webs de tabs) ---------- */
+const SOLF = { do: 0, re: 2, mi: 4, fa: 5, sol: 7, la: 9, si: 11, ti: 11 };
+/* lee el texto: cada línea con notas es una frase; quita números de línea, viñetas y guiones.
+   Notas: C–B o Do-Re-Mi, con #/♯ o b/♭, mayúsculas o minúsculas; con octava (C5) se respeta; ' o ^ detrás = una octava más aguda */
+function parseNoteText(txt) {
+  const NOTE = "(sol|do|re|mi|fa|la|si|ti|[a-g])(##|#|bb|b)?(\\d)?(['^]*)", one = new RegExp('^' + NOTE, 'i'), all = new RegExp('^(?:' + NOTE + ')+$', 'i');
+  const lines = [], bad = [];
+  String(txt || '').replace(/[♯＃]/g, '#').replace(/♭/g, 'b').replace(/\r/g, '').split('\n').forEach(raw => {
+    let s = raw.replace(/^\s*[•·*>•\-–—]+\s*/, '').replace(/^\s*\d+\s*[.):\-–]?\s*(?=[a-zA-Z]|$)/, '');
+    const toks = s.split(/[\s,;|\/\-–—()\[\]{}]+/).filter(Boolean), notes = [];
+    toks.forEach(tk => { if (!all.test(tk)) { bad.push(tk); return; } let r = tk;
+      while (r) { const m = one.exec(r); const nm = m[1].toLowerCase(), base = nm.length > 1 ? SOLF[nm] : PC[nm.toUpperCase()], acc = m[2] ? (m[2][0] === '#' ? m[2].length : -m[2].length) : 0;
+        notes.push({ pc: base + acc, sp: Math.sign(acc), oct: m[3] != null ? +m[3] : null, up: (m[4] || '').length, src: m[0] }); r = r.slice(m[0].length); } });
+    if (notes.length) lines.push(notes); });
+  return { lines, bad: [...new Set(bad)].slice(0, 12) };
+}
+/* alturas: cada nota en la octava más cercana a la anterior (o la que traiga escrita); los cambios a mano mueven esa nota y,
+   con ella, todas las que siguen; luego se encaja en La4–Fa6 moviendo frases enteras */
+function placeNotes(lines, ovr, oct) {
+  const flat = []; lines.forEach((ln, li) => ln.forEach(n => flat.push({ ...n, li })));
+  let prev = null; const recent = []; flat.forEach((n, i) => { let m;
+    if (n.oct != null) m = 12 * (n.oct + 1) + n.pc + 12 * (n.up || 0);
+    else if (prev == null) m = n.pc + 12 * Math.round((79 - n.pc) / 12) + 12 * (n.up || 0);
+    /* con ' o ^ la nota sube desde la anterior (una octava más por cada marca de más) */
+    else if (n.up) { m = n.pc + 12 * Math.floor((prev - n.pc) / 12); while (m <= prev) m += 12; m += 12 * (n.up - 1); }
+    else { m = n.pc + 12 * Math.round((prev - n.pc) / 12);
+      /* a un tritono, arriba y abajo están igual de cerca: se elige el lado de las últimas notas */
+      if (Math.abs(m - prev) === 6) { n.tri = true; const mean = recent.reduce((a, x) => a + x, 0) / recent.length, alt = m > prev ? m - 12 : m + 12; if (Math.abs(alt - mean) < Math.abs(m - mean)) m = alt; } }
+    m += 12 * (ovr[i] || 0); n.midi = m; prev = m; recent.push(m); if (recent.length > 4) recent.shift(); });
+  /* octava general: la que deja más notas dentro; luego la que pida el alumno */
+  let best = 0, bv = -1; for (let k = -36; k <= 36; k += 12) { const v = flat.filter(n => n.midi + k >= 69 && n.midi + k <= 89).length - Math.abs(k) / 1000; if (v > bv) { bv = v; best = k; } }
+  flat.forEach(n => n.midi += best + 12 * oct);
+  /* frases (líneas) que se salen: entera una octava arriba o abajo si así cabe; si no, se parte por el salto más grande */
+  let moved = 0; const fix = seg => { const lo = Math.min(...seg.map(n => n.midi)), hi = Math.max(...seg.map(n => n.midi)); if (lo >= 69 && hi <= 89) return;
+    for (const k of hi > 89 ? [-12, -24, 12] : [12, 24, -12]) if (lo + k >= 69 && hi + k <= 89) { seg.forEach(n => { n.midi += k; n.moved = true; }); moved++; return; }
+    if (seg.length === 1) { const n = seg[0]; while (n.midi < 69) n.midi += 12; while (n.midi > 89) n.midi -= 12; n.moved = true; moved++; return; }
+    let cut = 1, big = -1; for (let i = 1; i < seg.length; i++) { const d = Math.abs(seg[i].midi - seg[i - 1].midi); if (d > big) { big = d; cut = i; } } fix(seg.slice(0, cut)); fix(seg.slice(cut)); };
+  lines.forEach((_, li) => fix(flat.filter(n => n.li === li)));
+  flat.forEach((n, i) => { const p = flat[i - 1]; n.doubt = !!p && p.li === n.li && (Math.abs(n.midi - p.midi) >= 6 || n.tri); });
+  return { flat, moved };
+}
+const pName = n => nameOf(P(OQImport.spell(n.midi, 0, n.sp)));
+const PASTE = { text: '', ovr: {}, oct: 0, rest: true, rhythm: 'negras', taps: null, sig: '', title: '', speed: 75, mic: false };
+function pasteView(el, nav) { let parsed = null, placed = null, sel = -1, hp = 0, tap = null;
+  el.innerHTML = `<button class="ghost" id="tBack">← Canciones</button><h1>Pegar notas</h1>
+    <p class="mut">Pega las notas de una web de tabs o escríbelas: letras (C D E F G A B) o Do Re Mi, con # o ♯ y b o ♭, en mayúsculas o minúsculas. No hace falta la octava ni el ritmo: cada nota va a la octava más cercana a la anterior y todo se encaja en tu ocarina. Cada línea es una frase.</p>
+    <div class="card"><div class="imp-grid"><label>Título<input id="tT" maxlength="80" placeholder="Mi canción"></label></div>
+     <textarea id="tN" class="paste" aria-label="Notas" spellcheck="false" placeholder="1  C F G A G A Bb C D A&#10;2  A C# D E D&#10;3  Do Re Mi Fa Sol"></textarea>
+     <p class="err" id="tE" aria-live="polite"></p></div>
+    <div id="tBox" hidden class="stack" style="margin-top:12px">
+     <div class="card"><div class="row" style="justify-content:space-between"><b id="tInfo"></b><div class="row"><button class="btn" id="tDn">Bajar todo una octava</button><button class="btn" id="tUp">Subir todo una octava</button><button class="btn" id="tHear">Escuchar</button></div></div>
+      <ul class="warns" id="tW"></ul>
+      <div id="tLines" class="tlines tab"></div>
+      <div class="row tsel" id="tSel" hidden><span id="tSelN"></span><button class="btn" id="tSD">Esta nota una octava más grave</button><button class="btn" id="tSU">Esta nota una octava más aguda</button><span class="small">Las siguientes la acompañan.</span></div></div>
+     <div class="card"><b>Ritmo</b>
+      <div class="row" style="margin:8px 0" role="radiogroup" aria-label="Ritmo"><label class="row" style="font-weight:400"><input type="radio" name="tR" value="negras"> Todas negras (lo corriges luego)</label><label class="row" style="font-weight:400"><input type="radio" name="tR" value="marcar"> Marcar el ritmo</label></div>
+      <label class="row" style="font-weight:400" id="tRestL"><input type="checkbox" id="tRest"> Silencio de negra al final de cada línea (para respirar)</label>
+      <div id="tTap" hidden><p class="small" id="tTapI"></p>
+       <div class="imp-grid" id="tTapO"><label id="tSpL">Velocidad de la grabación<select id="tSp"><option value="50">50 %</option><option value="75">75 %</option><option value="100">100 %</option></select></label></div>
+       <label class="row" style="font-weight:400"><input type="checkbox" id="tMic"> Marcar tocando la ocarina (el micrófono oye cada nota; mejor con auriculares)</label>
+       <div class="row" style="margin-top:10px"><button class="btn" id="tGo">Empezar a marcar</button><button class="ghost" id="tStop" hidden>Parar</button></div>
+       <div class="tap-now" id="tNow" hidden><p class="eyebrow" id="tCnt"></p><div class="target"><b id="tCur">–</b><span id="tNext"></span></div><button class="tap-btn" id="tBtn" type="button">Pulsa aquí o la barra espaciadora al empezar cada nota</button></div>
+       <p class="status" id="tSt" aria-live="polite"></p></div></div>
+     <div class="row" style="margin:2px 0 14px"><button class="big" id="tCont">Continuar: ver la partitura</button></div>
+    </div>`;
+  const q = s => $(s, el), E = q('#tE');
+  q('#tT').value = PASTE.title; q('#tN').value = PASTE.text; q('#tRest').checked = PASTE.rest; $$('[name=tR]', el).forEach(r => r.checked = r.value === PASTE.rhythm); q('#tSp').value = String(PASTE.speed); q('#tMic').checked = PASTE.mic;
+  const N = () => placed ? placed.flat.length : 0;
+  const stopH = () => { if (hp) { cancelAnimationFrame(hp); hp = 0; } hush(); q('#tHear').textContent = 'Escuchar'; };
+  const render = () => { stopH(); parsed = parseNoteText(PASTE.text); const sig = parsed.lines.map(l => l.map(n => n.src.toLowerCase()).join(' ')).join('|');
+    if (sig !== PASTE.sig) { PASTE.sig = sig; PASTE.ovr = {}; PASTE.taps = null; sel = -1; }
+    if (!parsed.lines.length) { q('#tBox').hidden = true; E.textContent = PASTE.text.trim() ? 'No encuentro notas en el texto.' : ''; return; }
+    E.textContent = ''; q('#tBox').hidden = false; placed = placeNotes(parsed.lines, PASTE.ovr, PASTE.oct);
+    const fl = placed.flat, lo = Math.min(...fl.map(n => n.midi)), hi = Math.max(...fl.map(n => n.midi)), nd = fl.filter(n => n.doubt).length;
+    q('#tInfo').textContent = `${fl.length} notas en ${parsed.lines.length} ${parsed.lines.length === 1 ? 'frase' : 'frases'} · de ${nameOf(PM(lo))} a ${nameOf(PM(hi))}`;
+    const w = []; if (parsed.bad.length) w.push('No entiendo y me salto: ' + parsed.bad.join(', ') + '.'); if (nd) w.push(nd + (nd === 1 ? ' salto grande o de tritono, en ámbar: escúchalo y, si no es así, toca la nota y cámbiala de octava.' : ' saltos grandes o de tritono, en ámbar: escúchalos y, si no son así, toca la nota y cámbiala de octava.')); if (placed.moved) w.push((placed.moved === 1 ? 'Una frase o nota no cabía y se ha movido' : placed.moved + ' frases o notas no cabían y se han movido') + ' una octava para que quepa en la ocarina.');
+    q('#tW').innerHTML = w.map(x => `<li>${esc(x)}</li>`).join('');
+    let i = 0; q('#tLines').innerHTML = parsed.lines.map((ln, li) => `<div class="tline"><span class="tnum">${li + 1}</span><div class="tcards">${ln.map(() => { const n = fl[i], h = `<button class="tcard tchip${n.doubt ? ' doubt' : ''}${i === sel ? ' sel' : ''}" data-i="${i}" title="${n.doubt ? 'Salto grande: revisa la octava' : 'Toca para oírla o cambiarla de octava'}">${tabOca(n.midi)}<b>${pName(n)}</b></button>`; i++; return h; }).join('')}</div></div>`).join('');
+    showSel(); rhythmUI(); };
+  const showSel = () => { const b = q('#tSel'); if (sel < 0 || sel >= N()) { b.hidden = true; return; } b.hidden = false; q('#tSelN').textContent = 'Nota ' + (sel + 1) + ': ' + pName(placed.flat[sel]); };
+  const rhythmUI = () => { const m = PASTE.rhythm === 'marcar'; q('#tTap').hidden = !m; q('#tRestL').hidden = m; const rec = !!EAR.buf;
+    q('#tTapI').innerHTML = rec ? `Sonará la grabación de Sacar de oído (<b>${esc(EAR.name)}</b>${EAR.A != null && EAR.B != null ? ', desde la marca A' : ''}). Pulsa la barra espaciadora (o el botón) justo cuando empiece cada nota.` : 'Pulsa la barra espaciadora (o el botón) justo cuando empiece cada nota, como la recuerdes. Si abres antes la canción en <b>Sacar de oído</b>, sonará mientras marcas.';
+    q('#tSpL').hidden = !rec; q('#tTapO').hidden = !rec;
+    const t = PASTE.taps; q('#tSt').className = 'status' + (t && t.length === N() ? ' ok' : ''); q('#tSt').textContent = !t ? '' : t.length === N() ? 'Ritmo marcado. Pulsa «Continuar» para verlo en la partitura.' : ''; };
+  /* --- escuchar todas como negras --- */
+  q('#tHear').onclick = () => { if (hp) { stopH(); return; } if (!placed) return; const a = ac(), spb = .55; let t = a.currentTime + .1;
+    placed.flat.forEach((n, i) => { tone(n.midi, t, spb * .9); t += spb; const nx = placed.flat[i + 1]; if (PASTE.rest && nx && nx.li !== n.li) t += spb; }); const end = t; q('#tHear').textContent = 'Parar'; const tk = () => { if (ac().currentTime < end) hp = requestAnimationFrame(tk); else stopH(); }; hp = requestAnimationFrame(tk); };
+  q('#tN').oninput = e => { PASTE.text = e.target.value; render(); };
+  q('#tT').oninput = e => { PASTE.title = e.target.value; };
+  q('#tRest').onchange = e => { PASTE.rest = e.target.checked; };
+  q('#tUp').onclick = () => { PASTE.oct++; render(); }; q('#tDn').onclick = () => { PASTE.oct--; render(); };
+  q('#tLines').onclick = e => { const b = e.target.closest('.tchip'); if (!b) return; sel = +b.dataset.i; $$('.tchip', el).forEach(c => c.classList.toggle('sel', c === b)); showSel(); playNote(placed.flat[sel].midi, .5); };
+  const moveSel = d => { if (sel < 0) return; PASTE.ovr[sel] = (PASTE.ovr[sel] || 0) + d; PASTE.taps = PASTE.taps && PASTE.taps.length === N() ? PASTE.taps : null; render(); playNote(placed.flat[sel].midi, .5); };
+  q('#tSU').onclick = () => moveSel(1); q('#tSD').onclick = () => moveSel(-1);
+  $$('[name=tR]', el).forEach(r => r.onchange = () => { PASTE.rhythm = r.value; rhythmUI(); });
+  q('#tSp').onchange = e => PASTE.speed = +e.target.value; q('#tMic').onchange = e => PASTE.mic = e.target.checked;
+  /* --- marcar el ritmo --- */
+  const tapEnd = (done) => { if (!tap) return; const t = tap; tap = null; document.removeEventListener('keydown', t.key, true); if (t.au) t.au.pause(); if (t.micOff) t.micOff();
+    q('#tNow').hidden = true; q('#tGo').hidden = false; q('#tStop').hidden = true;
+    if (done) { PASTE.taps = t.times.slice(); } rhythmUI(); if (!done) { q('#tSt').className = 'status bad'; q('#tSt').textContent = t.times.length ? `Parado en la nota ${t.times.length} de ${N()}. Vuelve a empezar cuando quieras.` : ''; } };
+  const tapShow = () => { const i = tap.times.length, fl = placed.flat; q('#tCnt').textContent = 'Nota ' + Math.min(i + 1, fl.length) + ' de ' + fl.length; q('#tCur').textContent = i < fl.length ? pName(fl[i]) : '✓'; q('#tNext').textContent = i + 1 < fl.length ? 'luego ' + pName(fl[i + 1]) : ''; };
+  const mark = t => { if (!tap) return; const ts = tap.times; if (ts.length && t <= ts[ts.length - 1] + .06) return; ts.push(t); q('#tBtn').classList.remove('hit'); void q('#tBtn').offsetWidth; q('#tBtn').classList.add('hit'); tapShow(); if (ts.length >= N()) setTimeout(() => tapEnd(true), 250); };
+  q('#tGo').onclick = async () => { if (!placed || tap) return; stopH(); const rec = !!EAR.buf, rate = PASTE.speed / 100;
+    tap = { times: [], au: null, micOff: null, key: null }; let clock;
+    if (rec) { const au = new Audio(EAR.url); ['preservesPitch', 'mozPreservesPitch', 'webkitPreservesPitch'].forEach(k => { if (k in au) au[k] = true; }); au.playbackRate = rate; au.currentTime = EAR.A != null && EAR.B != null ? EAR.A : 0; tap.au = au; clock = () => au.currentTime; au.play().catch(() => {}); au.onended = () => { if (tap) tapEnd(false); }; }
+    else { clock = () => performance.now() / 1000; }
+    if (PASTE.mic) { const ok = await micStart(); if (!ok) { tapEnd(false); E.textContent = micMsg(); return; } if (!tap) return;
+      const od = makeOnsets((r, tEv) => { const lag = Math.max(0, performance.now() / 1000 - tEv); mark(clock() - lag * (rec ? rate : 1)); }); tap.micOff = listen((m, now, rms) => od(m, now, rms)); }
+    tap.key = e => { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) mark(clock() - Math.max(0, performance.now() - e.timeStamp) / 1000 * (rec ? rate : 1)); } else if (e.key === 'Escape') { e.preventDefault(); tapEnd(false); } };
+    document.addEventListener('keydown', tap.key, true); tap.clock = clock;
+    q('#tNow').hidden = false; q('#tGo').hidden = true; q('#tStop').hidden = false; q('#tSt').textContent = ''; tapShow(); q('#tBtn').focus(); };
+  q('#tBtn').onpointerdown = e => { e.preventDefault(); if (tap) mark(tap.clock()); };
+  q('#tBtn').onclick = e => e.preventDefault();
+  q('#tStop').onclick = () => tapEnd(false);
+  /* --- continuar al importador --- */
+  q('#tCont').onclick = () => { if (!placed) return; stopH(); const fl = placed.flat, title = (PASTE.title.trim() || 'Notas pegadas').slice(0, 80);
+    if (PASTE.rhythm === 'marcar') { const t = PASTE.taps; if (!t || t.length !== fl.length) { q('#tSt').className = 'status bad'; q('#tSt').textContent = 'Aún no has marcado el ritmo de todas las notas. Pulsa «Empezar a marcar», o elige «Todas negras».'; return; }
+      const io = t.slice(1).map((x, i) => x - t[i]), med = io.length ? [...io].sort((a, b) => a - b)[io.length >> 1] : .5;
+      /* cada nota dura hasta la siguiente pulsación; la última, lo normal entre pulsaciones */
+      const ns = fl.map((n, i) => ({ t: t[i] - t[0], d: Math.max(.05, i < fl.length - 1 ? io[i] : med), midi: n.midi, sp: n.sp }));
+      const tp = OQAudio.tempo(ns); nav.convert(OQAudio.source(title, ns, tp.bpm, { kind: 'Texto', keep: true })); return; }
+    const notes = []; let b = 0; fl.forEach((n, i) => { notes.push({ on: b, dur: 1, midi: n.midi, sp: n.sp }); b += 1; const nx = fl[i + 1]; if (PASTE.rest && nx && nx.li !== n.li) b += 1; });
+    nav.convert({ kind: 'Texto', keep: true, title, tempo: 90, ts: [4, 4], fifths: null, warns: [], parts: [{ name: 'Notas pegadas', notes, kw: 'melodía' }], best: 0 }); };
+  q('#tBack').onclick = () => nav.back();
+  render(); if (!PASTE.text) q('#tN').focus();
+  return () => { stopH(); if (tap) tapEnd(false); }; }
 
 /* nombres de los pasos de una lección para la tarjeta "Sesión de hoy" */
 function stepName(s) { switch (s.t) { case 'explica': case 'met': return s.h; case 'toca': return 'Toca ' + nameOf(P(s.n)); case 'larga': return 'Nota larga: ' + nameOf(P(s.n)); case 'sec': return s.h || 'Secuencia'; case 'leer': return s.h || 'Lectura de notas'; case 'quiz': return 'Pregunta de teoría'; case 'cancion': { const sd = SONGS.find(x => x.id === s.id); return 'Canción: ' + (sd ? sd.t : ''); } case 'vib': return 'Vibrato en ' + nameOf(P(s.n)); case 'trino': return 'Trino ' + nameOf(P(s.a)) + '–' + nameOf(P(s.b)); default: return 'Ejercicio'; } }
@@ -251,31 +602,51 @@ const RENDER = {
   camino(el) { const n = nextLesson(); el.innerHTML = `<h1>Tu camino</h1><p class="mut">36 lecciones cortas en 4 etapas. Cada lección se desbloquea al terminar la anterior; puedes repetir las que ya hiciste.</p>` + ETAPAS.map((e, ei) => `<div class="stage"><h2>Etapa ${ei + 1} · ${e}</h2><ol class="path">${LESSONS.filter(L => L.e === ei + 1).map(L => { const d = st.done.includes(L.id), now = n && n.id === L.id, u = unlocked(L); return `<li class="${d ? 'done' : now ? 'now' : ''}"><button data-l="${L.id}" ${u ? '' : 'disabled'}><span class="dot">${d ? '✓' : L.id}</span><span><b>${esc(L.t)}</b><small>${esc(L.meta)}</small></span><span class="go">${d ? 'Repetir' : now ? 'Empezar' : u ? 'Abrir' : ''}</span></button></li>`; }).join('')}</ol></div>`).join('');
     $$('[data-l]', el).forEach(b => b.onclick = () => startLesson(b.dataset.l)); },
 
-  canciones(el) { let cur = null, fOff = null, roS = null, sp = null, impOff = null;
+  canciones(el) { let cur = null, fOff = null, roS = null, sp = null, impOff = null, edK = null;
     const list = () => { stopAll(); cur = null; el.innerHTML = `<h1>Canciones</h1><p class="mut">Elige una. Puedes escucharla o tocarla: la app te sigue nota a nota.</p>
-      <div class="row" style="margin:14px 0 4px"><button class="big" id="impGo">Importar MIDI o MusicXML</button><button class="btn" id="ownGo">Escribir una canción</button></div>
+      <div class="row" style="margin:14px 0 4px"><button class="big" id="impGo">Importar MIDI o MusicXML</button><button class="btn" id="earGo">Sacar de oído</button><button class="btn" id="pasteGo">Pegar notas</button><button class="btn" id="ownGo">Escribir una canción</button></div>
       ${songGroups(allSongs(), s => `<button data-s="${esc(s.id)}"><b>${esc(s.t)}</b><small>${esc(songMeta(s))}</small></button>`)}
       <details class="card help" id="ownBox"><summary>Escribir una canción</summary><p class="small">Escribe <code>nota:duración</code> separadas por espacios, y los compases con <code>|</code>. Duraciones: <code>w</code> redonda, <code>hd</code> blanca con puntillo, <code>h</code> blanca, <code>qd</code> negra con puntillo, <code>q</code> negra, <code>ed</code> corchea con puntillo, <code>e</code> corchea, <code>s</code> semicorchea. Silencio: <code>r:q</code>. Alteraciones: <code>C#5</code>, <code>Bb5</code>. Ligadura: <code>~</code> al final une con la nota siguiente (<code>G5:h~ | G5:q</code>).</p><form id="own" class="stack"><input id="oT" placeholder="Título" aria-label="Título"><div class="row"><select id="oTs" aria-label="Compás"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option></select><select id="oK" aria-label="Armadura"><option value="0">Sin alteraciones</option><option value="-1">1 ♭ (Fa mayor)</option><option value="-2">2 ♭ (Si♭ mayor)</option><option value="-3">3 ♭ (Mi♭ mayor)</option><option value="1">1 ♯ (Sol mayor)</option><option value="2">2 ♯ (Re mayor)</option><option value="3">3 ♯ (La mayor)</option></select><label class="row" style="font-weight:400">Tempo <input id="oTe" type="number" value="80" min="40" max="200" style="width:90px"></label></div><textarea id="oN" aria-label="Notas">C5:q D5:q E5:q F5:q | G5:h G5:h</textarea><p class="err" id="oE" aria-live="polite"></p><div><button class="big" type="submit">Guardar canción</button></div></form></details>`;
       $$('[data-s]', el).forEach(b => b.onclick = () => detail(b.dataset.s));
-      $('#impGo', el).onclick = imp; $('#ownGo', el).onclick = () => { const d = $('#ownBox', el); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); $('#oT', el).focus({ preventScroll: true }); };
+      $('#impGo', el).onclick = imp; $('#earGo', el).onclick = () => ear(); $('#pasteGo', el).onclick = () => paste(); $('#ownGo', el).onclick = () => { const d = $('#ownBox', el); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); $('#oT', el).focus({ preventScroll: true }); };
       $('#own', el).onsubmit = e => { e.preventDefault(); const n = $('#oN', el).value.trim(); try { parseSong(n); } catch (x) { $('#oE', el).textContent = x.message; return; } const s = { id: 'p' + Date.now().toString(36), t: $('#oT', el).value.trim().slice(0, 80) || 'Mi canción', n, ts: $('#oTs', el).value.split('/').map(Number), key: keyOf(+$('#oK', el).value), tempo: clamp(+$('#oTe', el).value || 80, 40, 200) }; st.propias.push(s); save(); toast('Canción guardada'); detail(s.id); }; };
-    const stopAll = () => { if (fOff) { fOff(); fOff = null; } if (roS) { roS.disconnect(); roS = null; } if (sp) { cancelAnimationFrame(sp.raf); sp = null; } if (impOff) { impOff(); impOff = null; } hush(); metStop(); };
-    const imp = () => { stopAll(); impOff = importView(el, id => detail(id), list); };
+    const stopAll = () => { if (edK) { edK(); edK = null; } if (fOff) { fOff(); fOff = null; } if (roS) { roS.disconnect(); roS = null; } if (sp) { cancelAnimationFrame(sp.raf); sp = null; } if (impOff) { impOff(); impOff = null; } hush(); metStop(); };
+    const imp = () => { stopAll(); impOff = importView(el, id => detail(id), list, { onAudio: f => ear(f) }); };
+    const paste = () => { stopAll(); impOff = pasteView(el, { back: list, convert: src => { stopAll(); impOff = importView(el, id => detail(id), () => paste(), { src }); } }); };
+    const ear = f => { stopAll(); impOff = earView(el, { back: list, convert: src => { stopAll(); impOff = importView(el, id => detail(id), () => ear(), { src }); } }, f); };
     const detail = id => { stopAll(); const s = songData(id); if (!s) { list(); return; } cur = s; const flat = s.bars.flat(), pl = plays(flat), chain = {}; pl.forEach(x => chain[x.i] = x.beats); const own = !!st.propias.find(x => x.id === id);
       el.innerHTML = `<div class="songview"><button class="ghost" id="back">← Canciones</button><h1>${esc(s.t)}</h1><p class="mut">${s.c ? esc(s.c) + ' · ' : ''}${s.ts.join('/')} · ${esc(rangeText(flat))}</p>
-      <div class="row"><button class="big" id="follow">Tocar (te sigo)</button><button class="btn" id="hear">Escuchar</button><button class="btn" id="syn">En Synthrina</button><button class="btn" data-metbtn="Metrónomo" id="metb">Metrónomo</button>${own ? '<button class="ghost" id="del">Borrar</button>' : ''}</div>
+      <div class="row"><button class="big" id="follow">Tocar (te sigo)</button><button class="btn" id="hear">Escuchar</button><button class="btn" id="syn">En Synthrina</button><button class="btn" data-metbtn="Metrónomo" id="metb">Metrónomo</button><button class="btn" id="edit">${own ? 'Corregir notas' : 'Editar una copia'}</button>${own ? '<button class="ghost" id="del">Borrar</button>' : ''}</div>
+      <div class="row" id="edBar" hidden><button class="big" id="edSave">Guardar cambios</button><button class="btn" id="edHear">Escuchar</button><button class="ghost" id="edCancel">Cancelar</button></div><div class="card ed-tools" id="edT" hidden></div>
       <div class="row" style="margin:12px 0"><label for="tempo">Tempo</label><input type="range" id="tempo" min="40" max="200" step="2" value="${clamp(s.tempo, 40, 200)}" style="max-width:260px"><b id="tv">${clamp(s.tempo, 40, 200)}</b> bpm</div>
+      <div class="seg" role="group" aria-label="Cómo ver la canción" id="vSeg"><button class="btn" data-vista="partitura">Partitura</button><button class="btn" data-vista="tab">Tablatura</button></div>
       <p class="status" id="sst" aria-live="polite"></p>
       <div class="pair"><div class="score" id="score"></div><div class="sticky"><div id="so">${oca([])}</div><div class="target"><b id="sn">–</b><span id="ss"></span></div><div id="slive"></div></div></div></div>`;
-      const sc = $('#score', el); const draw = () => { renderScore(sc, s); mark(); }; let curI = -1, okUpTo = -1;
-      const mark = () => { $$('.nt', sc).forEach(g => { const i = +g.dataset.i; g.classList.toggle('cur', i === curI); g.classList.toggle('ok', i <= okUpTo && i !== curI && !flat[i].rest); }); };
+      const sc = $('#score', el); let ed = null; const vista = () => st.vistas[id] || (s.src === 'Texto' ? 'tab' : 'partitura');
+      const draw = () => { if (ed) { ed.draw(); return; } sc.classList.toggle('tabview', vista() === 'tab'); const pr = sc.closest('.pair'); if (pr) pr.classList.toggle('tabmode', vista() === 'tab'); (vista() === 'tab' ? renderTab : renderScore)(sc, s); mark(); $$('[data-vista]', el).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vista === vista()))); }; let curI = -1, okUpTo = -1;
+      const mark = () => { $$('.nt', sc).forEach(g => { const i = +g.dataset.i, L = g.dataset.last != null ? +g.dataset.last : i, on = curI >= i && curI <= L; g.classList.toggle('cur', on); g.classList.toggle('ok', i <= okUpTo && !on && !flat[i].rest); });
+        const c = $('.tcard.cur', sc); if (c) { const r = c.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 20) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
       const show = i => { const n = flat[i]; if (!n || n.rest) return; setOca($('#so', el), FING[n.midi]); $('#sn', el).textContent = nameOf(n); $('#ss', el).textContent = holesText(n.midi); };
       draw(); show(pl[0].i); roS = new ResizeObserver(() => draw()); roS.observe(sc);
       $('#tempo', el).oninput = e => $('#tv', el).textContent = e.target.value;
       $('#back', el).onclick = list; $('#metb', el).onclick = () => met.on ? metStop() : metStart(+$('#tempo', el).value, 1);
       $('#syn', el).onclick = () => { stopAll(); startGame(id); };
       if (own) $('#del', el).onclick = () => { if (!confirm('¿Borrar «' + s.t + '» de tus canciones?')) return; st.propias = st.propias.filter(x => x.id !== id); Object.keys(st.rec).forEach(k => { if (k.startsWith(id + '|')) delete st.rec[k]; }); save(); toast('Canción borrada'); list(); };
-      sc.onclick = e => { const g = e.target.closest('.nt'); if (!g) return; const n = flat[+g.dataset.i]; if (!n.rest) { show(+g.dataset.i); playNote(n.midi, .9); } };
+      sc.onclick = e => { if (ed) return; const g = e.target.closest('.nt'); if (!g) return; const n = flat[+g.dataset.i]; if (!n.rest) { show(+g.dataset.i); playNote(n.midi, .9); } };
+      /* corregir notas: en una canción tuya, sobre ella; en una de la app, sobre una copia que pasa a ser tuya */
+      const startEdit = () => { if (fOff) { fOff(); fOff = null; } if (sp) { cancelAnimationFrame(sp.raf); sp = null; } hush(); metStop(); curI = -1; okUpTo = -1; $('#slive', el).innerHTML = ''; $('#sst', el).textContent = '';
+        const work = { n: s.n, ts: s.ts, key: s.key }; let changed = false, hp = 0;
+        $$('#follow,#hear,#syn,#metb,#edit,#del,#vSeg', el).forEach(b => b.hidden = true); $('#edBar', el).hidden = false; sc.classList.remove('tabview'); const pr = sc.closest('.pair'); if (pr) pr.classList.remove('tabmode');
+        ed = noteEditor($('#edT', el), sc, work, () => { changed = true; }); edK = () => { if (ed) { ed.off(); ed = null; } };
+        const stopH = () => { if (hp) { cancelAnimationFrame(hp); hp = 0; } hush(); $('#edHear', el).textContent = 'Escuchar'; };
+        $('#edHear', el).onclick = () => { if (hp) { stopH(); return; } const fl = parseSong(work.n).flat(), p2 = plays(fl), ch = {}, a = ac(), spb = 60 / +$('#tempo', el).value; p2.forEach(x => ch[x.i] = x.beats); let t = a.currentTime + .1; fl.forEach((n, i) => { if (!n.rest && !n.cont) tone(n.midi, t, ch[i] * spb * .92); t += n.beats * spb; }); const end = t; $('#edHear', el).textContent = 'Parar'; const tk = () => { if (ac().currentTime < end) hp = requestAnimationFrame(tk); else stopH(); }; hp = requestAnimationFrame(tk); };
+        $('#edCancel', el).onclick = () => { stopH(); if (changed && !confirm('¿Descartar los cambios?')) return; detail(id); };
+        $('#edSave', el).onclick = () => { stopH(); const mine = st.propias.find(x => x.id === id), tempo = clamp(+$('#tempo', el).value || s.tempo, 40, 200); let nid = id;
+          if (mine) { const old = mine.n; mine.n = work.n; mine.tempo = tempo; if (!save()) { mine.n = old; toast('No queda espacio en el navegador'); return; } }
+          else { const c = { id: 'p' + Date.now().toString(36), t: (s.t + ' (mi versión)').slice(0, 80), n: work.n, ts: s.ts, key: s.key, tempo, src: 'copia', c: s.c || '' }; st.propias.push(c); if (!save()) { st.propias.pop(); toast('No queda espacio en el navegador'); return; } nid = c.id; }
+          toast(changed || !mine ? 'Cambios guardados' : 'Sin cambios'); detail(nid); }; };
+      $('#edit', el).onclick = startEdit;
+      $$('[data-vista]', el).forEach(b => b.onclick = () => { if (ed) return; st.vistas[id] = b.dataset.vista; save(); draw(); });
       $('#hear', el).onclick = () => { if (sp) { cancelAnimationFrame(sp.raf); sp = null; hush(); $('#hear', el).textContent = 'Escuchar'; return; } const a = ac(), spb = 60 / +$('#tempo', el).value; let t = a.currentTime + .15; for (let i = 0; i < s.ts[0]; i++) click(t + i * spb, i ? 1 : 2); t += s.ts[0] * spb; const ev = []; flat.forEach((n, i) => { const d = n.beats * spb; if (!n.rest && !n.cont) tone(n.midi, t, chain[i] * spb * .92, .2); ev.push({ i, t }); t += d; }); const end = t; let lastK = -2; $('#hear', el).textContent = 'Parar';
         const step = () => { const now = a.currentTime; let k = -1; for (let j = 0; j < ev.length; j++) { if (ev[j].t <= now) k = j; else break; } if (k !== lastK) { lastK = k; curI = k >= 0 ? ev[k].i : -1; okUpTo = -1; mark(); if (k >= 0) show(ev[k].i); } if (now < end) sp.raf = requestAnimationFrame(step); else { sp = null; curI = -1; mark(); $('#hear', el).textContent = 'Escuchar'; } }; sp = { raf: 0 }; step(); };
       $('#follow', el).onclick = async () => { if (sp) { cancelAnimationFrame(sp.raf); sp = null; hush(); $('#hear', el).textContent = 'Escuchar'; } const ok = await micStart(); if (!ok) { $('#sst', el).className = 'status bad'; $('#sst', el).textContent = micMsg(); return; } if (fOff) { fOff(); fOff = null; } curI = pl[0].i; okUpTo = -1; mark(); show(curI); $('#slive', el).innerHTML = liveHTML(); $('#sst', el).className = 'status'; $('#sst', el).textContent = 'Toca la nota marcada en color. Avanzo cuando la oigo.'; $('#follow', el).textContent = 'Empezar de nuevo';
