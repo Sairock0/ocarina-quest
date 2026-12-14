@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ================= estado ================= */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 const KEY = 'ocarina-app-v1';
 const JG_DEF = () => ({ vista: 'barras', modo: 'practica', vel: 100, acomp: true, met: true, dig: true, prec: 'normal', lat: 30, av: 0, cal: false, det: 2, song: 'estrellita' });
 const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true, jg: JG_DEF(), rec: {}, tema: 'oscuro', vistas: {} });
@@ -145,10 +145,17 @@ const tolF = () => ({ relajada: 1.5, normal: 1, estricta: .7 })[st.exig] || 1;
 async function micStart() { if (mic.state === 'on') return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { mic.state = 'unsupported'; return false; }
   const base = { echoCancellation: false, noiseSuppression: false, autoGainControl: !!st.agc }, gum = c => navigator.mediaDevices.getUserMedia({ audio: c });
   try { const a = ac(); let s; try { s = await gum(st.micId ? { ...base, deviceId: { exact: st.micId } } : base); } catch (e) { if (st.micId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) { st.micId = ''; save(); s = await gum(base); } else throw e; }
-    const tr = s.getAudioTracks()[0]; const src = a.createMediaStreamSource(s), an = a.createAnalyser(); an.fftSize = 4096; src.connect(an); Object.assign(mic, { state: 'on', stream: s, src, an, buf: new Float32Array(an.fftSize), hist: [], level: 0, err: '', label: (tr && tr.label) || 'Micrófono', lastBuf: 0 }); OD.dip = false; OD.lvl = -120; OD.rec = []; mic.raf = requestAnimationFrame(micLoop); return true; }
+    const tr = s.getAudioTracks()[0]; const src = a.createMediaStreamSource(s), an = a.createAnalyser(); an.fftSize = 4096; src.connect(an); Object.assign(mic, { state: 'on', stream: s, src, an, buf: new Float32Array(an.fftSize), hist: [], level: 0, err: '', label: (tr && tr.label) || 'Micrófono', lastBuf: 0 }); OD.dip = false; OD.lvl = -120; OD.rec = []; mic.raf = requestAnimationFrame(micLoop); wakeSync(); return true; }
   catch (e) { mic.state = 'denied'; mic.err = e && e.name || ''; return false; } }
+/* Pantalla encendida mientras escucha el micrófono o hay una partida de Synthrina: en el móvil, con las dos manos en la
+   ocarina, no se puede tocar la pantalla para que no se apague. Se suelta sola al cambiar de app y se pide otra vez al volver. */
+const WL = { s: null, busy: false };
+async function wakeSync() { if (!('wakeLock' in navigator) || WL.busy) return; const want = document.visibilityState === 'visible' && (mic.state === 'on' || !!GM); WL.busy = true;
+  try { if (want && !WL.s) { const s = await navigator.wakeLock.request('screen'); WL.s = s; s.addEventListener('release', () => { if (WL.s === s) WL.s = null; }); } else if (!want && WL.s) { const s = WL.s; WL.s = null; await s.release(); } } catch (e) {}
+  WL.busy = false; const again = document.visibilityState === 'visible' && (mic.state === 'on' || !!GM); if (again !== !!WL.s) setTimeout(wakeSync, 50); }
+document.addEventListener('visibilitychange', wakeSync);
 async function micRestart() { const want = mic.state === 'on' || mic.subs.size > 0; micStop(); return want ? micStart() : false; }
-function micStop() { if (mic.stream) mic.stream.getTracks().forEach(t => t.stop()); try { if (mic.src) mic.src.disconnect(); } catch (e) {} cancelAnimationFrame(mic.raf); Object.assign(mic, { state: 'off', stream: null, src: null, an: null }); }
+function micStop() { if (mic.stream) mic.stream.getTracks().forEach(t => t.stop()); try { if (mic.src) mic.src.disconnect(); } catch (e) {} cancelAnimationFrame(mic.raf); Object.assign(mic, { state: 'off', stream: null, src: null, an: null }); wakeSync(); }
 function micLoop(t) { mic.raf = requestAnimationFrame(micLoop); if (t - mic.last < 35) return; const sr = ac().sampleRate, x = mic.buf, N = x.length, now = t / 1000; mic.an.getFloatTimeDomainData(x);
   /* volumen de los últimos 2048 (como antes) y envolvente fina de todo lo que ha entrado desde el fotograma anterior */
   let e = 0; for (let i = N - 2048; i < N; i++) e += x[i] * x[i]; const rms = Math.sqrt(e / 2048); let m = null;
@@ -980,7 +987,7 @@ function startGame(id) { const sd = songData(id); if (!sd) return; const o = { .
   GM = { sd, o, spb, beatLen, cntBeats, notes, targets, barStarts, total: beat * spb, N: targets.length, i: 0, t: -1.5, last: 0, lastF: 0, t0: 0, paused: false, srcs: [], raf: 0, un: null, ro: null, els: [], curOn: null, hold: null, cur: -1,
     scan: 0, cross: -1, soon: -1, pend: [], pendMiss: [], pts: 0, combo: 0, maxCombo: 0, perfect: 0, good: 0, miss: 0, wrong: 0, dts: [], near: [], first: 0, startedAt: Date.now(), done: false, k: 1.35, fx: [], beams: [], keys: null, keyOn: null, dpr: 1, fxW: 0, fxH: 0 };
   $('#game').hidden = false; document.body.style.overflow = 'hidden'; $('#gTitle').textContent = sd.t; $('#gScore').textContent = o.modo === 'demo' ? '' : '0'; $('#gPause').hidden = false; $('#gPause').textContent = 'Pausa';
-  gBuild(); gBegin(); }
+  gBuild(); gBegin(); wakeSync(); }
 
 function gBuild() { const o = GM.o, part = o.vista === 'partitura', main = $('#gMain');
   main.innerHTML = `<div class="g-stage"><div class="g-view ${part ? 'part' : 'casc'}" id="gView"><div class="g-stars ${part ? 'h' : 'v'}" id="gStars"></div>${part ? '<div class="g-move" id="gMove"></div><div class="g-head" id="gHead"></div><div class="g-hit" id="gHit"></div>' : '<div class="g-lanes" id="gLanes"></div><div class="g-fall" id="gMove"></div><div class="g-hl" id="gHL"></div><div class="g-keys" id="gKeys"></div>'}<canvas class="g-fx" id="gFx"></canvas><div class="g-flash" id="gFlash"></div><div class="g-pop" id="gPop" aria-live="polite"></div><div class="g-count" id="gCount"></div></div>
@@ -1153,7 +1160,7 @@ function calStep2() { calStop(); CAL.step = 2; const av = st.jg.av; $('#gBar').s
 function calFin() { calStop(); CAL.step = 3; $('#gBar').style.width = '100%'; $('#gMain').innerHTML = `<div class="g-end cal"><p class="g-starsr" aria-hidden="true">✓</p><h2>Synthrina sincronizada</h2><p class="mut">Sonido e imagen: ${st.jg.av} ms · Micrófono: ${st.jg.lat} ms. Se guarda para siempre en este navegador; vuelve a calibrar solo si cambias de auriculares o de micrófono.</p><div class="row"><button class="big" id="cOk">Listo</button><button class="btn" id="cRe">Repetir</button></div></div>`;
   $('#cOk').onclick = endCal; $('#cRe').onclick = () => { calStep1(); }; }
 function closeGame() { if (CAL) { endCal(); return; } if (!GM) return; cancelAnimationFrame(GM.raf); gStopAudio(); if (GM.un) GM.un(); if (GM.ro) GM.ro.disconnect(); const mins = Math.round((Date.now() - GM.startedAt) / 60000); if (mins >= 1) { st.ses.push({ id: Date.now().toString(36), f: today(), min: mins, l: 'juego' }); save(); }
-  GM = null; $('#game').hidden = true; $('#gMain').innerHTML = ''; document.body.style.overflow = ''; if (reloadPending) setTimeout(() => location.reload(), 300); else route(); }
+  GM = null; wakeSync(); $('#game').hidden = true; $('#gMain').innerHTML = ''; document.body.style.overflow = ''; if (reloadPending) setTimeout(() => location.reload(), 300); else route(); }
 $('#gExit').onclick = closeGame; $('#gPause').onclick = gPause;
 addEventListener('keydown', e => { if (CAL) { if (e.key === 'Escape') endCal(); else if (e.key === ' ' && !e.repeat) { e.preventDefault(); calTap(e.timeStamp); } return; } if (!GM) return; if (e.key === 'Escape') closeGame(); else if (e.key === ' ' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); gPause(); } });
 

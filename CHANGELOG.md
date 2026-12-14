@@ -6,6 +6,13 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 
 ## [Unreleased] · [Sin publicar]
 
+## [1.6.1] - 2026-12-14
+
+Cache / caché: `ocarina-quest-v9`
+
+### Added · Añadido
+- On phones and tablets the screen stays on while the microphone is listening or a Synthrina game is open (Screen Wake Lock), because with both hands on the ocarina you cannot touch the screen. It is released when you switch apps or stop, and requested again when you come back. / En el móvil y la tableta la pantalla no se apaga mientras el micrófono escucha o hay una partida de Synthrina (Screen Wake Lock), porque con las dos manos en la ocarina no puedes tocar la pantalla. Se suelta al cambiar de app o al terminar, y se vuelve a pedir al volver.
+
 ## [1.6.0] - 2026-12-04
 
 Cache / caché: `ocarina-quest-v8`

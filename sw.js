@@ -1,6 +1,6 @@
 /* Guarda la app para usarla sin internet. Sube VERSION al publicar cambios.
    vendor/ (TensorFlow.js y Basic Pitch, unos 2 MB) no se descarga al instalar: se guarda la primera vez que se usa. */
-const VERSION = 'ocarina-quest-v8';
+const VERSION = 'ocarina-quest-v9';
 const FILES = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'import.js', 'audio.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'fonts/figtree-latin-400-normal.woff2', 'fonts/figtree-latin-500-normal.woff2', 'fonts/figtree-latin-600-normal.woff2', 'fonts/noto-music-music-400-normal.woff2'];
