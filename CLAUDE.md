@@ -1,6 +1,6 @@
 # Instrucciones para Claude
 
-Responde siempre en español. Notas con nombres Do-Re-Mi y octava en el texto (Do5 = C5); en el código, notación inglesa (`C5`).
+Responde siempre en español. Notas con nombres Do-Re-Mi y la octava escrita de los métodos de ocarina (Do4 = C4 = Do grave, que suena una octava más aguda); en el código, notación inglesa (`C4`). Desde la 1.5.0 las canciones de `data.js` y la app usan esta octava escrita; `midi` y Hz siguen en altura real.
 
 ## Commits: regla obligatoria del dueño
 

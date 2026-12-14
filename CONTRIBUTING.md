@@ -37,7 +37,7 @@ Only public-domain or original melodies. No video-game, anime, film or recent po
 
 - Plain HTML, CSS and JavaScript, no dependencies and no build step.
 - UTF-8, LF line endings, 2-space indentation (see `.editorconfig`).
-- App texts in Spanish; note names in code in English notation with octave (`C5` = Do5).
+- App texts in Spanish; note names in code in English notation with the written octave of ocarina methods (`C4` = Do4 = the low C, which sounds as C5).
 
 ---
 
@@ -78,4 +78,4 @@ Solo melodías de dominio público o propias. Nada de videojuegos, anime, pelíc
 
 - HTML, CSS y JavaScript normales, sin dependencias ni compilación.
 - UTF-8, saltos de línea LF y sangría de 2 espacios (ver `.editorconfig`).
-- Textos de la app en español; nombres de notas en el código en notación inglesa con octava (`C5` = Do5).
+- Textos de la app en español; nombres de notas en el código en notación inglesa con la octava escrita de los métodos de ocarina (`C4` = Do4 = el Do grave, que suena como C5).

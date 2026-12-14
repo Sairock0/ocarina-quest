@@ -6,6 +6,18 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 
 ## [Unreleased] · [Sin publicar]
 
+## [1.5.0] - 2026-12-03
+
+Cache / caché: `ocarina-quest-v7`
+
+### Changed · Cambiado
+- **Method notation everywhere**: like ocarina methods and tab sites, the Alto C is now written an octave below how it sounds. The low C is **Do4 (C4)**, on the ledger line below the staff, and the range is written La3–Fa5. This applies to the staff (songs, lessons, importer, editor, Digitaciones, Synthrina), every note name (tablature, tuner, Sacar de oído, messages, "Copiar mi progreso") and the song text format ("Escribir una canción", "Pegar notas", importer output). The sound and the tuner's Hz and cents do not change. / **Notación de método en toda la app**: como en los métodos y las webs de tabs, la Alto C se escribe ahora una octava más baja de como suena. El Do grave es **Do4 (C4)**, en la línea adicional de debajo del pentagrama, y el rango escrito es La3–Fa5. Vale para el pentagrama (canciones, lecciones, importador, editor, Digitaciones, Synthrina), todos los nombres de nota (tablatura, afinador, Sacar de oído, mensajes, «Copiar mi progreso») y el formato de texto de las canciones («Escribir una canción», «Pegar notas», lo que sale del importador). El sonido y los Hz y cents del afinador no cambian.
+- The lessons that say where a note goes on the staff were rewritten for the new positions (Do4 on a ledger line, Re4 under the first line, Mi4 on it…, Si3 and La3 below). / Las lecciones que dicen dónde va una nota en el pentagrama se han reescrito con las nuevas posiciones (Do4 en una línea adicional, Re4 bajo la primera línea, Mi4 en ella…, Si3 y La3 por debajo).
+- The songs you had saved (written at sounding pitch) are converted automatically the first time the app opens, and also when restoring an older backup. If you type a song text in the old format (low C = C5), "Escribir una canción" converts it for you. / Las canciones que tenías guardadas (escritas en altura real) se convierten solas la primera vez que se abre la app, y también al restaurar una copia de seguridad antigua. Si escribes el texto de una canción en el formato antiguo (Do grave = C5), «Escribir una canción» lo convierte.
+
+### Added · Añadido
+- Ajustes → "Mostrar la altura real (una octava más aguda)", for whoever prefers it: names and staff go up an octave (low C = Do5); song texts keep the method octave. / Ajustes → «Mostrar la altura real (una octava más aguda)», para quien lo prefiera: los nombres y el pentagrama suben una octava (Do grave = Do5); los textos de canciones siguen en la octava de método.
+
 ## [1.4.0] - 2026-12-02
 
 Cache / caché: `ocarina-quest-v6`

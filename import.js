@@ -5,12 +5,13 @@
       y sin las notas del acompañamiento que suenan debajo de una nota larga), o solo la más aguda.
       Limpia trémolos, notas repetidas muy rápidas y adornos. Un piano en una sola pista se puede separar por manos.
    3. Cuadra el ritmo a semicorcheas, lo reparte en compases (con ligaduras si una nota cruza la barra)
-      y lo ajusta al rango de la ocarina de 12 agujeros (La4–Fa6) transportando; si aun así algo no cabe,
+      y lo ajusta al rango de la ocarina de 12 agujeros (escrito La3–Fa5) transportando; si aun así algo no cabe,
       mueve de octava frases enteras antes que notas sueltas.
-   4. Lo escribe en la notación de la app: "C5:q D5:e~ | D5:e r:q".
+   4. Lo escribe en la notación de la app, con la octava escrita de los métodos (C4 = Do grave): "C4:q D4:e~ | D4:e r:q".
    Todo ocurre en el navegador: el archivo no se sube a ningún sitio. */
 window.OQImport = (() => {
-  const LO = 69, HI = 89, U = 4; /* rango de la ocarina (La4–Fa6) y unidades por negra (semicorcheas) */
+  const LO = 69, HI = 89, U = 4; /* rango de la ocarina en altura real (midi 69–89; escrito La3–Fa5) y unidades por negra (semicorcheas) */
+  const WR = 12; /* la notación es la de los métodos: se escribe una octava más baja de como suena (C4 = Do grave) */
   const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, LETS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
   const FAM = ['Piano', 'Percusión afinada', 'Órgano', 'Guitarra', 'Bajo', 'Cuerdas', 'Conjunto', 'Metales', 'Lengüetas', 'Flautas', 'Sintetizador solista', 'Sintetizador de fondo', 'Efectos', 'Étnico', 'Percusión', 'Efectos de sonido'];
   const err = m => { const e = new Error(m); e.user = true; return e; };
@@ -256,7 +257,7 @@ window.OQImport = (() => {
   /* sp: cómo la escribió el alumno (1 sostenido, −1 bemol), para las notas que no están en la armadura */
   function spellM(m, key, f, sp) { const pc = ((m % 12) + 12) % 12; let L = LETS.find(x => ((PC[x] + (key[x] || 0)) % 12 + 12) % 12 === pc), a;
     if (L) a = key[L] || 0; else { L = LETS.find(x => PC[x] === pc); a = 0; if (!L) { if (sp ? sp > 0 : f >= 0) { L = LETS.find(x => (PC[x] + 1) % 12 === pc); a = 1; } else { L = LETS.find(x => (PC[x] + 11) % 12 === pc); a = -1; } } }
-    const oct = (m - PC[L] - a) / 12 - 1; return L + (a === 1 ? '#' : a === -1 ? 'b' : '') + oct; }
+    const oct = (m - PC[L] - a - WR) / 12 - 1; return L + (a === 1 ? '#' : a === -1 ? 'b' : '') + oct; }
   const DURS = [[16, 'w'], [12, 'hd'], [8, 'h'], [6, 'qd'], [4, 'q'], [3, 'ed'], [2, 'e'], [1, 's']];
   const pieces = len => { const out = []; while (len > 0) { const d = DURS.find(x => x[0] <= len); out.push(d[1]); len -= d[0]; } return out; };
 
@@ -298,7 +299,7 @@ window.OQImport = (() => {
       else { let bk = 0, bo = 1e9; for (let k = -36; k <= 36; k += src.keep ? 12 : 1) { const o = ns.filter(n => n.midi + k < LO || n.midi + k > HI).length + Math.abs(k) / 100; if (o < bo) { bo = o; bk = k; } } shift = bk; }
     } else shift = clampI(+opt.shift || 0, -36, 36);
     ns.forEach(n => n.midi += shift); const folded = ns.filter(n => n.midi < LO || n.midi > HI).length;
-    if (folded && opt.fold !== false) { const fp = foldPhrases(ns, LO, HI); warns.push(folded + (folded === 1 ? ' nota no cabía' : ' notas no cabían') + ' en la ocarina (La4–Fa6): ' + [fp.phr ? 'se ' + (fp.phr === 1 ? 'ha movido 1 frase entera' : 'han movido ' + fp.phr + ' frases enteras') + ' una octava' : '', fp.single ? (fp.single === 1 ? '1 nota suelta' : fp.single + ' trozos o notas sueltas') + ' de octava' : ''].filter(Boolean).join(' y ') + '.'); }
+    if (folded && opt.fold !== false) { const fp = foldPhrases(ns, LO, HI); warns.push(folded + (folded === 1 ? ' nota no cabía' : ' notas no cabían') + ' en la ocarina (' + (window.OQ_RANGO || 'La3–Fa5') + '): ' + [fp.phr ? 'se ' + (fp.phr === 1 ? 'ha movido 1 frase entera' : 'han movido ' + fp.phr + ' frases enteras') + ' una octava' : '', fp.single ? (fp.single === 1 ? '1 nota suelta' : fp.single + ' trozos o notas sueltas') + ' de octava' : ''].filter(Boolean).join(' y ') + '.'); }
     /* armadura y nombres de las notas */
     const hint = src.fifths == null ? null : (() => { let f = src.fifths + 7 * shift; f = ((f % 12) + 12) % 12; if (f > 6) f -= 12; return f; })();
     const f = bestKey(ns, hint), key = keyObj(f);

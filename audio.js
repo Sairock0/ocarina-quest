@@ -40,7 +40,7 @@ window.OQAudio = (() => {
     return [b + (Math.abs(sh) < 1 ? sh : 0), a1];
   }
 
-  /* altura (en semitonos MIDI, La4 = 69 a 440 Hz) y volumen de cada trozo */
+  /* altura real (en semitonos MIDI: 69 = La de 440 Hz) y volumen de cada trozo */
   async function analyze(buf, onProg) {
     const x = await resample(buf, SR), n = Math.max(0, Math.floor((x.length - WIN - 200) / HOP));
     const tmin = Math.floor(SR / FMAX), tmax = Math.ceil(SR / FMIN), d = new Float32Array(tmax + 2), c = new Float32Array(tmax + 2);
