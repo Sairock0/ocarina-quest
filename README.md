@@ -9,12 +9,12 @@
 
 A step-by-step trainer for the 12-hole Alto C ocarina, tuned for a Night by Noble (A = 442 Hz). It is an installable web app (PWA): it opens in its own window, works offline and **listens through your microphone**, so each exercise moves on only when you play the right note.
 
-- **Practice**: one button takes you to today's lesson. One idea per screen, large text, the ocarina drawn with the fingers marked.
+- **Practice**: today's session at a glance (steps, minutes, streak and your week) and one button to start. One idea per screen, the ocarina drawn with the fingers marked.
 - **Path**: 36 short lessons in 4 stages (foundations, fluent reading, the whole range, expression), with automatic review of the notes you miss most.
-- **Songs**: sheet music with live fingering; the app follows you note by note. You can add your own songs.
-- **Synthrina** (the mini-game): Synthesia / Guitar Hero style. Play the song in time as it scrolls (sheet music or coloured bars with fingering); practice, challenge and demo modes with scores.
+- **Songs**: sheet music with live fingering; the app follows you note by note. **Import MIDI or MusicXML** files (for example from MuseScore): the app takes the melody and fits it to the ocarina's range. You can also write your own.
+- **Synthrina** (the mini-game): Synthesia style. Notes fall onto a keyboard of the song's notes under a soft night-sky glow, or the sheet music scrolls with fingering; practice, challenge and demo modes with scores.
 - **Tuner**: cents, a graph of the last seconds and a vibrato meter (Hz), plus metronome, reference tone and recording analysis.
-- **Settings**: pick your microphone, see its level, adjust sensitivity, strictness and volume.
+- **Settings**: dark (default), light or system theme; pick your microphone, see its level, adjust sensitivity, strictness and volume.
 
 The interface is in Spanish. Audio is analysed on your device: nothing is recorded or sent. Progress is stored in your browser (Settings → Backup to move it to another computer).
 
@@ -27,7 +27,7 @@ The interface is in Spanish. Audio is analysed on your device: nothing is record
 No build step and no dependencies: plain HTML, CSS and JavaScript. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the code structure, how to run it locally, how to publish and what has been tested. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ### License
-Code, course content and icons: [MIT](LICENSE) © 2026 Sairock0. Fonts: SIL Open Font License. All included melodies are in the public domain. Details and the song policy in [CREDITS.md](CREDITS.md).
+Code, course content and icons: [MIT](LICENSE) © 2026 Sairock0. Fonts: SIL Open Font License. All included melodies are in the public domain; songs you import stay in your browser. Details and the song policy in [CREDITS.md](CREDITS.md).
 
 ---
 
@@ -35,12 +35,12 @@ Code, course content and icons: [MIT](LICENSE) © 2026 Sairock0. Fonts: SIL Open
 
 Un entrenador paso a paso para ocarina de 12 agujeros en Do (Alto C), pensado para una Night by Noble (La = 442 Hz). Es una app web instalable (PWA): se abre en su propia ventana, funciona sin internet y **te escucha con el micrófono**, así que cada ejercicio avanza solo cuando tocas la nota correcta.
 
-- **Practicar**: un botón te lleva a la lección de hoy. Una idea por pantalla, letra grande y la ocarina dibujada con los dedos marcados.
+- **Practicar**: la sesión de hoy de un vistazo (pasos, minutos, racha y tu semana) y un botón para empezar. Una idea por pantalla y la ocarina dibujada con los dedos marcados.
 - **Camino**: 36 lecciones cortas en 4 etapas (cimientos, lectura fluida, todo el instrumento, expresión), con repaso automático de las notas que más fallas.
-- **Canciones**: partitura con digitación en vivo; la app te sigue nota a nota. Puedes añadir tus propias canciones.
-- **Synthrina** (el minijuego): estilo Synthesia / Guitar Hero. Toca la canción a tiempo mientras se desplaza (partitura o barras de colores con digitación); modos práctica, reto y demostración, con puntuación.
+- **Canciones**: partitura con digitación en vivo; la app te sigue nota a nota. **Importa archivos MIDI o MusicXML** (por ejemplo de MuseScore): la app saca la melodía y la ajusta al rango de la ocarina. También puedes escribir las tuyas.
+- **Synthrina** (el minijuego): estilo Synthesia. Las notas caen sobre un teclado con las notas de la canción, con una luz suave de cielo nocturno, o la partitura se desplaza con la digitación; modos práctica, reto y demostración, con puntuación.
 - **Afinador**: cents, gráfica de los últimos segundos y medidor de vibrato (Hz), además de metrónomo, nota de referencia y análisis de grabaciones.
-- **Ajustes**: elige tu micrófono, mira su nivel y ajusta la sensibilidad, la exigencia y el volumen.
+- **Ajustes**: tema oscuro (predeterminado), claro o el del sistema; elige tu micrófono, mira su nivel y ajusta la sensibilidad, la exigencia y el volumen.
 
 El audio se analiza en tu dispositivo: no se graba ni se envía nada. El progreso se guarda en el navegador (Ajustes → Copia de seguridad para pasarlo a otro ordenador).
 
@@ -53,4 +53,4 @@ El audio se analiza en tu dispositivo: no se graba ni se envía nada. El progres
 Sin compilación ni dependencias: HTML, CSS y JavaScript normales. En [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) está la estructura del código, cómo abrirla en local, cómo publicar y qué se ha probado. Los cambios se anotan en [CHANGELOG.md](CHANGELOG.md).
 
 ### Licencia
-Código, contenido del curso e iconos: [MIT](LICENSE) © 2026 Sairock0. Fuentes: SIL Open Font License. Todas las melodías incluidas son de dominio público. Detalles y normas para las canciones en [CREDITS.md](CREDITS.md).
+Código, contenido del curso e iconos: [MIT](LICENSE) © 2026 Sairock0. Fuentes: SIL Open Font License. Todas las melodías incluidas son de dominio público; las canciones que importes se quedan en tu navegador. Detalles y normas para las canciones en [CREDITS.md](CREDITS.md).

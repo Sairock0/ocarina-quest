@@ -37,5 +37,5 @@ Responde siempre en español. Notas con nombres Do-Re-Mi y octava en el texto (D
 
 ## Otras reglas
 
-- Canciones: solo de dominio público o propias. Nada de videojuegos/anime/pop con derechos: para eso está "Añadir tu canción" en la app. Ver `CREDITS.md`.
+- Canciones: solo de dominio público o propias. Nada de videojuegos/anime/pop con derechos: para eso están "Importar MIDI o MusicXML" y "Escribir una canción" en la app (se guardan solo en el navegador; los archivos, en `mis-canciones/`, que está en `.gitignore`). Ver `CREDITS.md`.
 - Estructura del código, pruebas hechas y pendientes: `docs/DEVELOPMENT.md`.

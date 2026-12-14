@@ -17,3 +17,6 @@ playwright-report/
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Canciones personales (MIDI, MusicXML…) junto a una copia local: no se suben nunca
+mis-canciones/

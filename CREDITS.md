@@ -34,18 +34,33 @@ Every melody included in the app is in the public domain:
 | Minueto en Sol (en Do) | Minuet in G, attributed to Christian Petzold (c. 1725) |
 | Greensleeves | English folk song (16th century) |
 | Canon (melodía) | Johann Pachelbel, Canon in D (c. 1680) |
+| Korobeiniki (tema de Tetris) | *Korobeiniki*, Russian folk song (19th century), best known as the music of Tetris |
+| En la gruta del rey de la montaña | Edvard Grieg, *In the Hall of the Mountain King*, from *Peer Gynt* (1875), heard in many video games |
+| Hot Cross Buns | *Hot Cross Buns*, English nursery rhyme (18th century) |
+| Rema, rema | *Row, Row, Row Your Boat*, American round (1852) |
+| El puente de Londres | *London Bridge Is Falling Down*, English folk song (17th–18th century) |
+| Martinillo | *Frère Jacques*, French round (18th century) |
+| En la granja de Pepito | *Old MacDonald Had a Farm*, folk song (early 20th century, from older versions) |
+| Cumpleaños feliz | Mildred and Patty Hill, *Good Morning to All* (1893); public domain in the US since 2016 and in the EU since 2017 |
+| Jingle Bells | James Lord Pierpont (1857) |
+| Canción de la despedida | *Auld Lang Syne*, Scottish folk tune (18th century) |
+| Amazing Grace | Hymn tune *New Britain* (1829–1835) |
+| Sakura, Sakura | Japanese folk song (Edo period) |
+| Canción de cuna | Johannes Brahms, *Wiegenlied*, Op. 49 No. 4 (1868) |
+| Pequeña serenata nocturna | Wolfgang Amadeus Mozart, *Eine kleine Nachtmusik*, K. 525 (1787) |
+| Para Elisa | Ludwig van Beethoven, *Für Elise*, WoO 59 (1810) |
 
 ### Song policy
 
 - Only **public-domain** melodies or **original** compositions go into this repository.
 - Melodies from video games, anime, films or recent pop songs are **protected by copyright**, even when transcribed by ear. They are not added to the repository.
-- To practise them, use **Canciones → Añadir tu canción** (Songs → Add your song) inside the app: the song is saved only in your own browser and is not published.
+- To practise them, use **Canciones → Importar MIDI o MusicXML** or **Escribir una canción** (Songs → Import / Write a song) inside the app: the song is saved only in your own browser and is not published. If you keep the downloaded files next to a local copy of the app, put them in a `mis-canciones/` folder: it is listed in `.gitignore`, so it never reaches the repository.
 
 ## Trademarks
 
 Night by Noble is a trademark of its owner. Ocarina Quest is an independent project and is not affiliated with or endorsed by any ocarina maker. The name is mentioned only to say which instrument the app was tuned for.
 
-Synthesia and Guitar Hero are trademarks of their owners. They are mentioned only to describe the style of the Synthrina mini-game, which is not affiliated with or endorsed by them.
+Synthesia, Guitar Hero and Tetris are trademarks of their owners. They are mentioned only to describe the style of the Synthrina mini-game, or to say where a public-domain melody is best known from. Ocarina Quest is not affiliated with or endorsed by them.
 
 ---
 
@@ -83,15 +98,30 @@ Todas las melodías incluidas en la app son de dominio público:
 | Minueto en Sol (en Do) | Minueto en Sol, atribuido a Christian Petzold (h. 1725) |
 | Greensleeves | Canción popular inglesa (siglo XVI) |
 | Canon (melodía) | Johann Pachelbel, Canon en Re (h. 1680) |
+| Korobeiniki (tema de Tetris) | *Korobeiniki*, canción popular rusa (siglo XIX), conocida sobre todo como la música de Tetris |
+| En la gruta del rey de la montaña | Edvard Grieg, *En la gruta del rey de la montaña*, de *Peer Gynt* (1875), que suena en muchos videojuegos |
+| Hot Cross Buns | *Hot Cross Buns*, canción infantil inglesa (siglo XVIII) |
+| Rema, rema | *Row, Row, Row Your Boat*, canon estadounidense (1852) |
+| El puente de Londres | *London Bridge Is Falling Down*, canción popular inglesa (siglos XVII–XVIII) |
+| Martinillo | *Frère Jacques*, canon francés (siglo XVIII) |
+| En la granja de Pepito | *Old MacDonald Had a Farm*, canción popular (principios del siglo XX, a partir de versiones más antiguas) |
+| Cumpleaños feliz | Mildred y Patty Hill, *Good Morning to All* (1893); de dominio público en EE. UU. desde 2016 y en la UE desde 2017 |
+| Jingle Bells | James Lord Pierpont (1857) |
+| Canción de la despedida | *Auld Lang Syne*, melodía popular escocesa (siglo XVIII) |
+| Amazing Grace | Melodía de himno *New Britain* (1829–1835) |
+| Sakura, Sakura | Canción popular japonesa (período Edo) |
+| Canción de cuna | Johannes Brahms, *Wiegenlied*, op. 49 n.º 4 (1868) |
+| Pequeña serenata nocturna | Wolfgang Amadeus Mozart, *Eine kleine Nachtmusik*, K. 525 (1787) |
+| Para Elisa | Ludwig van Beethoven, *Für Elise*, WoO 59 (1810) |
 
 ### Normas para las canciones
 
 - En este repositorio solo entran melodías de **dominio público** o composiciones **propias**.
 - Las melodías de videojuegos, anime, películas o canciones pop recientes **tienen derechos de autor**, aunque se saquen de oído. No se añaden al repositorio.
-- Para practicarlas, usa **Canciones → Añadir tu canción** dentro de la app: la canción se guarda solo en tu navegador y no se publica.
+- Para practicarlas, usa **Canciones → Importar MIDI o MusicXML** o **Escribir una canción** dentro de la app: la canción se guarda solo en tu navegador y no se publica. Si guardas los archivos descargados junto a una copia local de la app, ponlos en una carpeta `mis-canciones/`: está en `.gitignore` y nunca llega al repositorio.
 
 ## Marcas
 
 Night by Noble es una marca de su propietario. Ocarina Quest es un proyecto independiente, sin relación ni respaldo de ningún fabricante de ocarinas. El nombre solo aparece para indicar con qué instrumento se afinó la app.
 
-Synthesia y Guitar Hero son marcas de sus propietarios. Solo se mencionan para describir el estilo del minijuego Synthrina, que no tiene relación ni respaldo de ellos.
+Synthesia, Guitar Hero y Tetris son marcas de sus propietarios. Solo se mencionan para describir el estilo del minijuego Synthrina o para decir dónde es más conocida una melodía de dominio público. Ocarina Quest no tiene relación ni respaldo de ellos.
