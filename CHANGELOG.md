@@ -7,7 +7,7 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 ## [Unreleased] · [Sin publicar]
 
 ### Added · Añadido
-- Screenshots and an animated Synthrina demo in the README (`docs/images/`). The app itself has not changed. / Capturas y una demostración animada de Synthrina en el README (`docs/images/`). La app no cambia.
+- Screenshots and an animated Synthrina demo in the README (`docs/images/`), each next to the feature it shows, and steps to install on an Android phone. The app itself has not changed. / Capturas y una demostración animada de Synthrina en el README (`docs/images/`), cada una junto a lo que muestra, y pasos para instalarla en un móvil Android. La app no cambia.
 
 ## [1.6.1] - 2026-12-14
 
