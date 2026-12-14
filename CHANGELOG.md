@@ -6,6 +6,19 @@ Aquí se anotan los cambios importantes. El formato sigue [Keep a Changelog](htt
 
 ## [Unreleased] · [Sin publicar]
 
+## [1.6.0] - 2026-12-04
+
+Cache / caché: `ocarina-quest-v8`
+
+### Changed · Cambiado
+- **Repeated notes are heard reliably**: the microphone now measures the volume in 5 ms blocks with no gaps, and a tongue attack ("tu") counts when the sound drops quickly by 9 dB or more (or stops) and comes back. Before, the volume was measured over 43 ms every ~50 ms, and short or soft tonguing was often missed, so a note had to be played again. In tests, a 20 ms cut or a 10 dB dip now counts every time (before, one in three); breath vibrato and swells do not count as new notes. / **Las notas repetidas se oyen bien**: el micrófono mide ahora el volumen en trozos de 5 ms sin huecos, y un ataque con la lengua («tu») cuenta cuando el sonido baja deprisa 9 dB o más (o se corta) y vuelve. Antes se medía sobre 43 ms cada ~50 ms y una lengua corta o suave a menudo no se notaba, así que había que repetir la nota. En las pruebas, un corte de 20 ms o una bajada de 10 dB cuentan siempre (antes, una de cada tres); el vibrato de aire y los crescendos no cuentan como notas nuevas.
+- **More tolerance for an ocarina's pitch**: "normal" accepts notes up to 45 cents off (was 35), "strict" 30 (was 20), "relaxed" up to half a semitone. On an ocarina the pitch follows the breath, and a beginner's right note 35–45 cents off did not count even though the app showed it as the right note. Fine tuning is practised in the tuner. / **Más margen para la afinación de la ocarina**: «normal» acepta notas hasta 45 cents desviadas (antes 35), «estricta» 30 (antes 20) y «relajada» hasta media nota. En la ocarina la altura sigue al aire, y una nota correcta de principiante 35–45 cents desviada no contaba aunque la app la mostraba como la nota correcta. La afinación fina se practica en el afinador.
+- Synthrina and tapping the rhythm use the attack time (precise to ~5 ms) for repeated notes and for tongued new notes; before, the time depended on the frame and varied by up to 85 ms. The default microphone delay is now 30 ms: if you had not calibrated, 60 becomes 30 once; if you had, the button shows "Calibrar (30 s)" again: calibrate once more. / Synthrina y marcar el ritmo usan la hora del ataque (precisa a ~5 ms) en las notas repetidas y en las nuevas atacadas con la lengua; antes dependía del fotograma y variaba hasta 85 ms. El retraso del micrófono por defecto es ahora 30 ms: si no habías calibrado, 60 pasa a 30 una vez; si habías calibrado, el botón vuelve a decir «Calibrar (30 s)»: calibra otra vez.
+
+### Added · Añadido
+- "Toca esta nota" says why a note does not count: "Es Do4, pero 42 cents alta: sopla un poco más suave" (or lower: blow a bit harder), and "corta el aire con la lengua («tu»)" if you keep the note going without re-attacking it. / «Toca esta nota» dice por qué no cuenta: «Es Do4, pero 42 cents alta: sopla un poco más suave» (o baja: un poco más fuerte), y «corta el aire con la lengua («tu»)» si sigues con la nota sin volver a atacarla.
+- Microphone panel (Ajustes and the first lesson): the cents of the note it hears, a counter of tongue attacks heard, and "Grabar 15 s de prueba", which downloads a short recording to check what the microphone receives. / Panel del micrófono (Ajustes y la primera lección): los cents de la nota que oye, un contador de ataques con la lengua oídos y «Grabar 15 s de prueba», que descarga una grabación corta para revisar lo que recibe el micrófono.
+
 ## [1.5.0] - 2026-12-03
 
 Cache / caché: `ocarina-quest-v7`

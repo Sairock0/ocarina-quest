@@ -5,9 +5,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ================= estado ================= */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 const KEY = 'ocarina-app-v1';
-const JG_DEF = () => ({ vista: 'barras', modo: 'practica', vel: 100, acomp: true, met: true, dig: true, prec: 'normal', lat: 60, av: 0, cal: false, song: 'estrellita' });
+const JG_DEF = () => ({ vista: 'barras', modo: 'practica', vel: 100, acomp: true, met: true, dig: true, prec: 'normal', lat: 30, av: 0, cal: false, det: 2, song: 'estrellita' });
 const DEF = () => ({ ref: 442, done: [], ses: [], notes: {}, propias: [], libre: false, micId: '', sens: 6, agc: false, exig: 'normal', vol: 7, auto: true, jg: JG_DEF(), rec: {}, tema: 'oscuro', vistas: {} });
 const st = DEF();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') Object.assign(st, s); } catch (e) {}
@@ -16,11 +16,14 @@ function sanitize() { if (![440, 442].includes(+st.ref)) st.ref = 442; else st.r
   if (st.nota !== 2) { st.propias.forEach(x => { x.n = octDown(x.n); }); st.nota = 2; sanitize.migrated = true; } st.altReal = !!st.altReal;
   if (!st.notes || typeof st.notes !== 'object') st.notes = {}; if (!st.vistas || typeof st.vistas !== 'object' || Array.isArray(st.vistas)) st.vistas = {}; Object.keys(st.vistas).forEach(k => { if (!['tab', 'partitura'].includes(st.vistas[k])) delete st.vistas[k]; }); st.libre = !!st.libre; st.micId = typeof st.micId === 'string' ? st.micId : ''; st.sens = clamp(Math.round(+st.sens || 6), 1, 10); st.agc = !!st.agc; if (!['relajada', 'normal', 'estricta'].includes(st.exig)) st.exig = 'normal'; st.vol = clamp(Math.round(st.vol == null ? 7 : +st.vol || 0), 0, 10); st.auto = st.auto !== false; if (!['oscuro', 'claro', 'sistema'].includes(st.tema)) st.tema = 'oscuro';
   st.propias.forEach(x => { const k = {}; Object.entries(x.key || {}).forEach(([L, v]) => { if ('CDEFGAB'.includes(L) && L.length === 1 && (v === 1 || v === -1)) k[L] = v; }); x.key = k; });
-  const jd = JG_DEF(), j = st.jg && typeof st.jg === 'object' ? st.jg : {}; st.jg = { vista: ['partitura', 'barras'].includes(j.vista) ? j.vista : jd.vista, modo: ['practica', 'reto', 'demo'].includes(j.modo) ? j.modo : jd.modo, vel: [50, 75, 100].includes(+j.vel) ? +j.vel : 100, acomp: j.acomp !== false, met: j.met !== false, dig: j.dig !== false, prec: ['facil', 'normal', 'dificil'].includes(j.prec) ? j.prec : 'normal', lat: j.lat == null ? 60 : clamp(Math.round(+j.lat || 0), 0, 500), av: clamp(Math.round(+j.av || 0), -100, 500), cal: !!j.cal, song: typeof j.song === 'string' ? j.song : jd.song };
+  const jd = JG_DEF(), j = st.jg && typeof st.jg === 'object' ? st.jg : {}; st.jg = { vista: ['partitura', 'barras'].includes(j.vista) ? j.vista : jd.vista, modo: ['practica', 'reto', 'demo'].includes(j.modo) ? j.modo : jd.modo, vel: [50, 75, 100].includes(+j.vel) ? +j.vel : 100, acomp: j.acomp !== false, met: j.met !== false, dig: j.dig !== false, prec: ['facil', 'normal', 'dificil'].includes(j.prec) ? j.prec : 'normal', lat: j.lat == null ? jd.lat : clamp(Math.round(+j.lat || 0), 0, 500), av: clamp(Math.round(+j.av || 0), -100, 500), cal: !!j.cal, det: 2, song: typeof j.song === 'string' ? j.song : jd.song };
+  /* 1.6.0: los ataques se oyen ~30–50 ms antes que con el detector anterior. Sin calibrar, el retraso del micrófono baja
+     30 ms (60 → 30 por defecto); calibrado, se pide calibrar otra vez (cada reto lo sigue afinando solo) */
+  if (j.det !== 2 && j.lat != null) { if (j.cal) st.jg.cal = false; else st.jg.lat = clamp(st.jg.lat - 30, 0, 500); sanitize.migrated = true; }
   const rec = {}; if (st.rec && typeof st.rec === 'object') Object.entries(st.rec).forEach(([k, v]) => { if (typeof k === 'string' && k.length < 120 && v && typeof v === 'object') rec[k] = { pts: clamp(Math.round(+v.pts || 0), 0, 1e7), acc: clamp(+v.acc || 0, 0, 1), st: clamp(Math.round(+v.st || 0), 0, 3), vel: [50, 75, 100].includes(+v.vel) ? +v.vel : 100 }; }); st.rec = rec; }
 sanitize();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; } }
-if (sanitize.migrated) save(); /* la conversión a la octava escrita se guarda en seguida */
+if (sanitize.migrated) save(); /* las migraciones (octava escrita, retraso del micrófono) se guardan en seguida */
 const today = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 /* tema: oscuro (predeterminado), claro o el del sistema */
 function applyTema() { const r = document.documentElement; r.dataset.tema = st.tema; const dark = st.tema === 'oscuro' || (st.tema === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches); const m = $('meta[name=theme-color]'); if (m) m.content = dark ? '#0B1215' : '#F4FAFB'; }
@@ -120,31 +123,49 @@ function songData(id) { const s = SONGS.find(x => x.id === id) || st.propias.fin
 
 /* ================= micrófono ================= */
 function yin(x, o, Wn, tmin, tmax) { const d = new Float32Array(tmax + 2); for (let t = 1; t <= tmax + 1; t++) { let s = 0; for (let j = 0; j < Wn; j++) { const v = x[o + j] - x[o + j + t]; s += v * v; } d[t] = s; } const c = new Float32Array(tmax + 2); c[0] = 1; let run = 0; for (let t = 1; t <= tmax + 1; t++) { run += d[t]; c[t] = run ? d[t] * t / run : 1; } let b = -1; for (let t = tmin; t <= tmax; t++) { if (c[t] < .15) { while (t + 1 <= tmax && c[t + 1] < c[t]) t++; b = t; break; } } if (b < 0) { let mn = 9; for (let t = tmin; t <= tmax; t++) if (c[t] < mn) { mn = c[t]; b = t; } if (mn > .3) return 0; } const a0 = c[b - 1], a1 = c[b], a2 = c[b + 1], den = a0 - 2 * a1 + a2, sh = den ? .5 * (a0 - a2) / den : 0; return b + (Math.abs(sh) < 1 ? sh : 0); }
-const mic = { state: 'off', stream: null, src: null, an: null, buf: null, raf: 0, last: 0, hist: [], subs: new Set(), idle: 0, level: 0, label: '', err: '' };
+const mic = { state: 'off', stream: null, src: null, an: null, buf: null, raf: 0, last: 0, hist: [], subs: new Set(), idle: 0, level: 0, label: '', err: '', ons: 0, onsT: 0, lastBuf: 0 };
+/* Ataques con la lengua («tu»): el volumen se mide en trozos de 256 muestras (~5 ms) de todo el sonido nuevo de cada
+   fotograma, sin huecos. Un ataque es una bajada brusca (9 dB o más en unos 30 ms, como la que hace la lengua; el
+   vibrato de aire baja más despacio y no cuenta) o un silencio, y la vuelta a menos de 4 dB del nivel de la nota.
+   Antes se medía sobre 43 ms enteros y una lengua corta o suave casi no se notaba: había que repetir la nota. */
+const OD = { lvl: -120, dip: false, dipT: 0, t: 0, rec: [] };
+function envStep(db, t, gDb) {
+  const dt = Math.max(0, t - OD.t); OD.t = t; OD.lvl = Math.max(db, OD.lvl - 6 * dt);
+  const r = OD.rec, hi = r.length ? Math.max(...r) : -120; r.push(db); if (r.length > 6) r.shift();
+  if (!OD.dip) { if (db < gDb || (OD.lvl > gDb + 6 && db < OD.lvl - 9 && db < hi - 9)) { OD.dip = true; OD.dipT = t; } return; }
+  if (db > OD.lvl - 4 && db > gDb) { OD.dip = false; mic.ons++; mic.onsT = t; OD.lvl = db; } else if (db > gDb && t - OD.dipT > 2) OD.dip = false; }
 /* umbral de volumen por debajo del cual no se busca nota: sensibilidad 1 (poca) a 10 (mucha) */
 const gate = () => .02 * Math.pow(.6, st.sens - 1);
 const dbPct = v => clamp((20 * Math.log10(Math.max(v, 1e-6)) + 66) / 56, 0, 1);
-/* exigencia: cuánto puede desviarse una nota (en semitonos) para darla por buena */
-const tolS = () => ({ relajada: .45, normal: .35, estricta: .2 })[st.exig] || .35;
+/* exigencia: cuánto puede desviarse una nota (en semitonos) para darla por buena. En la ocarina la altura sube y baja
+   con la fuerza del aire, y al empezar es normal ir 30–40 cents alto o bajo: con «normal» cuenta hasta 45 cents
+   (antes 35, y una nota correcta pero algo desafinada no contaba). La afinación fina se trabaja en el afinador. */
+const tolS = () => ({ relajada: .5, normal: .45, estricta: .3 })[st.exig] || .45;
 const tolF = () => ({ relajada: 1.5, normal: 1, estricta: .7 })[st.exig] || 1;
 async function micStart() { if (mic.state === 'on') return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { mic.state = 'unsupported'; return false; }
   const base = { echoCancellation: false, noiseSuppression: false, autoGainControl: !!st.agc }, gum = c => navigator.mediaDevices.getUserMedia({ audio: c });
   try { const a = ac(); let s; try { s = await gum(st.micId ? { ...base, deviceId: { exact: st.micId } } : base); } catch (e) { if (st.micId && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')) { st.micId = ''; save(); s = await gum(base); } else throw e; }
-    const tr = s.getAudioTracks()[0]; const src = a.createMediaStreamSource(s), an = a.createAnalyser(); an.fftSize = 2048; src.connect(an); Object.assign(mic, { state: 'on', stream: s, src, an, buf: new Float32Array(an.fftSize), hist: [], level: 0, err: '', label: (tr && tr.label) || 'Micrófono' }); mic.raf = requestAnimationFrame(micLoop); return true; }
+    const tr = s.getAudioTracks()[0]; const src = a.createMediaStreamSource(s), an = a.createAnalyser(); an.fftSize = 4096; src.connect(an); Object.assign(mic, { state: 'on', stream: s, src, an, buf: new Float32Array(an.fftSize), hist: [], level: 0, err: '', label: (tr && tr.label) || 'Micrófono', lastBuf: 0 }); OD.dip = false; OD.lvl = -120; OD.rec = []; mic.raf = requestAnimationFrame(micLoop); return true; }
   catch (e) { mic.state = 'denied'; mic.err = e && e.name || ''; return false; } }
 async function micRestart() { const want = mic.state === 'on' || mic.subs.size > 0; micStop(); return want ? micStart() : false; }
 function micStop() { if (mic.stream) mic.stream.getTracks().forEach(t => t.stop()); try { if (mic.src) mic.src.disconnect(); } catch (e) {} cancelAnimationFrame(mic.raf); Object.assign(mic, { state: 'off', stream: null, src: null, an: null }); }
-function micLoop(t) { mic.raf = requestAnimationFrame(micLoop); if (t - mic.last < 35) return; mic.last = t; const sr = ac().sampleRate, x = mic.buf; mic.an.getFloatTimeDomainData(x); let e = 0; for (let i = 0; i < x.length; i++) e += x[i] * x[i]; const rms = Math.sqrt(e / x.length), now = t / 1000; let m = null;
-  mic.level = rms; if (rms > gate()) { const Wn = 1024, tmin = Math.floor(sr / 1600), tmax = Math.min(Math.ceil(sr / 380), x.length - Wn - 3); const tau = yin(x, 0, Wn, tmin, tmax); if (tau) m = 69 + 12 * Math.log2(sr / tau / st.ref); }
+function micLoop(t) { mic.raf = requestAnimationFrame(micLoop); if (t - mic.last < 35) return; const sr = ac().sampleRate, x = mic.buf, N = x.length, now = t / 1000; mic.an.getFloatTimeDomainData(x);
+  /* volumen de los últimos 2048 (como antes) y envolvente fina de todo lo que ha entrado desde el fotograma anterior */
+  let e = 0; for (let i = N - 2048; i < N; i++) e += x[i] * x[i]; const rms = Math.sqrt(e / 2048); let m = null;
+  const B = 256, fresh = Math.min(N - B, mic.lastBuf ? Math.round((t - mic.last) / 1000 * sr) + B : 2048), gDb = 20 * Math.log10(gate());
+  for (let s0 = N - Math.floor(fresh / B) * B; s0 + B <= N; s0 += B) { let q = 0; for (let i = s0; i < s0 + B; i++) q += x[i] * x[i]; envStep(10 * Math.log10(q / B + 1e-12), now - (N - s0 - B) / sr, gDb); }
+  mic.last = t; mic.lastBuf = 1;
+  mic.level = rms; if (rms > gate()) { const Wn = 1024, tmin = Math.floor(sr / 1600), tmax = Math.min(Math.ceil(sr / 380), N - Wn - 3), o = N - Wn - tmax - 2; const tau = yin(x, o, Wn, tmin, tmax); if (tau) m = 69 + 12 * Math.log2(sr / tau / st.ref); }
   mic.hist.push([now, m]); while (mic.hist.length && now - mic.hist[0][0] > 6) mic.hist.shift();
   const rec = mic.hist.slice(-3).map(h => h[1]).filter(v => v != null).sort((a, b) => a - b); const med = rec.length >= 2 ? rec[rec.length >> 1] : null;
-  mic.subs.forEach(f => { try { f(med, now, rms); } catch (err) { console.error(err); } }); }
+  mic.subs.forEach(f => { try { f(med, now, rms, mic.ons); } catch (err) { console.error(err); } }); }
 function listen(f) { mic.subs.add(f); clearTimeout(mic.idle); return () => { mic.subs.delete(f); if (!mic.subs.size) { clearTimeout(mic.idle); mic.idle = setTimeout(() => { if (!mic.subs.size) micStop(); }, 1500); } }; }
 /* sigue una lista de notas: avanza cuando oye la siguiente sostenida `hold` segundos.
    Para repetir la misma nota hace falta separarla: un silencio corto o una bajada de volumen con la lengua ("tu") */
-function follower(midis, hold, onStep) { let i = 0, last = null, armed = true, away = null, since = null, peak = 0, dip = false; return (m, t, rms = 0) => { if (i >= midis.length) return; const r = m == null ? null : Math.round(m); const near = m != null && Math.abs(m - r) < tolS();
-  if (!armed) { if (r !== last) { if (away == null) away = t; if (t - away >= .06) { armed = true; away = null; } } else { away = null; peak = Math.max(peak * .985, rms); if (rms < peak * .3) dip = true; else if (dip && rms > peak * .65) { armed = true; dip = false; } } }
-  if (armed && near && r === midis[i]) { if (since == null) since = t; if (t - since >= hold) { i++; last = r; armed = false; since = null; peak = rms; dip = false; onStep(i); } } else since = null; }; }
+function follower(midis, hold, onStep) { let i = 0, last = null, armed = true, away = null, since = null, peak = 0, dip = false, ons0 = null, tAcc = 0; return (m, t, rms = 0, ons) => { if (i >= midis.length) return; const r = m == null ? null : Math.round(m); const near = m != null && Math.abs(m - r) < tolS();
+  if (!armed && ons != null && ons0 != null && ons > ons0) { if (mic.onsT - tAcc > .12) armed = true; else ons0 = ons; }
+  if (!armed) { if (r !== last) { if (away == null) away = t; if (t - away >= .06) { armed = true; away = null; } } else { away = null; if (ons == null) { peak = Math.max(peak * .985, rms); if (rms < peak * .3) dip = true; else if (dip && rms > peak * .65) { armed = true; dip = false; } } } }
+  if (armed && near && r === midis[i]) { if (since == null) since = t; if (t - since >= hold) { i++; last = r; armed = false; since = null; peak = rms; dip = false; ons0 = ons; tAcc = t; onStep(i); } } else since = null; }; }
 /* vibrato en los últimos 1,6 s del historial */
 function vibNow(now) { const h = mic.hist.filter(x => now - x[0] <= 1.6); if (h.length < 25 || h.some(x => x[1] == null)) return null; const n0 = Math.round(h[0][1]); if (h.some(x => Math.round(x[1]) !== n0)) return null; const c = h.map(x => (x[1] - n0) * 100), ts = h.map(x => x[0]), N = c.length, mt = ts.reduce((a, b) => a + b, 0) / N, mc = c.reduce((a, b) => a + b, 0) / N; let sxy = 0, sxx = 0; for (let i = 0; i < N; i++) { sxy += (ts[i] - mt) * (c[i] - mc); sxx += (ts[i] - mt) ** 2; } const sl = sxx ? sxy / sxx : 0; const r = c.map((v, i) => v - (mc + sl * (ts[i] - mt))); const amp = Math.sqrt(2 * r.reduce((a, b) => a + b * b, 0) / N); let zc = 0, sg = 0; r.forEach(v => { const q = v > 2 ? 1 : v < -2 ? -1 : 0; if (q && sg && q !== sg) zc++; if (q) sg = q; }); return { n: n0, rate: zc / 2 / (ts[N - 1] - ts[0]), amp }; }
 const fmt1 = v => v.toFixed(1).replace('.', ',');
@@ -154,7 +175,7 @@ function liveSet(root, m, target) { const ln = $('.live .ln', root), nd = $('.li
 function noteStat(midi, kind, ok) { const k = String(midi), o = st.notes[k] || (st.notes[k] = { r: [0, 0], p: [0, 0] }); o[kind][1]++; if (ok) o[kind][0]++; }
 
 /* panel del micrófono: elegir dispositivo, ver el nivel y diagnosticar */
-function micPanelHTML() { return `<div class="micp"><div class="row"><label for="mpSel">Micrófono</label><select id="mpSel"></select><button class="btn sm" id="mpRef" type="button">Actualizar lista</button></div><p class="small" id="mpNow"></p><div class="row"><span class="small">Nivel</span><div class="vu" aria-hidden="true"><i></i><s></s></div><b id="mpNote">–</b></div><p class="small" id="mpTip" aria-live="polite"></p></div>`; }
+function micPanelHTML() { return `<div class="micp"><div class="row"><label for="mpSel">Micrófono</label><select id="mpSel"></select><button class="btn sm" id="mpRef" type="button">Actualizar lista</button></div><p class="small" id="mpNow"></p><div class="row"><span class="small">Nivel</span><div class="vu" aria-hidden="true"><i></i><s></s></div><b id="mpNote">–</b></div><p class="small" id="mpTip" aria-live="polite"></p><p class="small mpdiag"><span id="mpDiag">Ataques con la lengua oídos: 0</span> <button class="btn sm" id="mpRec" type="button">Grabar 15 s de prueba</button> <span id="mpRecM"></span></p></div>`; }
 function micPanelBind(el) { const sel = $('#mpSel', el); let busy = false;
   const fill = async () => { let ds = []; try { ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch (e) {} const def = ds.find(d => d.deviceId === 'default'), list = ds.filter(d => d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
     sel.innerHTML = `<option value="">Predeterminado del sistema${def && def.label ? ' (' + esc(def.label.replace(/^(Predeterminado|Default)\s*-\s*/i, '')) + ')' : ''}</option>` + list.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Micrófono ' + (i + 1))}</option>`).join('');
@@ -164,13 +185,21 @@ function micPanelBind(el) { const sel = $('#mpSel', el); let busy = false;
   sel.onchange = async () => { if (busy) return; busy = true; st.micId = sel.value; save(); if (mic.state === 'on') await micRestart(); busy = false; t0 = null; await fill(); };
   $('#mpRef', el).onclick = fill; fill();
   let t0 = null, heard = false; const tip = $('#mpTip', el);
-  const un = listen((m, now, rms) => { vuSet($('.micp .vu', el)); if (t0 == null) t0 = now; $('#mpNote', el).textContent = m != null ? 'Oigo ' + nameOf(PM(Math.round(m))) : '–'; if (m != null) heard = true;
+  /* diagnóstico: cents de la nota que oye y cuántos ataques («tu») cuenta; y una grabación corta para revisarla */
+  const ons0 = mic.ons, diag = $('#mpDiag', el), recB = $('#mpRec', el), recM = $('#mpRecM', el); let rec = null;
+  recB.onclick = () => { if (rec) { rec.stop(); return; } if (mic.state !== 'on' || !window.MediaRecorder) { recM.textContent = mic.state !== 'on' ? 'Enciende antes el micrófono.' : 'Este navegador no puede grabar.'; return; }
+    let r; try { r = new MediaRecorder(mic.stream); } catch (e) { recM.textContent = 'No se pudo grabar.'; return; } const parts = []; rec = r; let left = 15; recB.textContent = 'Parar'; recM.textContent = 'Grabando… 15 s';
+    const iv = setInterval(() => { left--; if (left > 0) recM.textContent = 'Grabando… ' + left + ' s'; else r.stop(); }, 1000);
+    r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+    r.onstop = () => { clearInterval(iv); rec = null; recB.textContent = 'Grabar 15 s de prueba'; if (!parts.length) { recM.textContent = 'No se grabó nada.'; return; } const b = new Blob(parts, { type: r.mimeType || 'audio/webm' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ocarina-prueba-' + new Date().toISOString().slice(0, 10) + (/ogg/.test(b.type) ? '.ogg' : /mp4/.test(b.type) ? '.m4a' : '.webm'); a.textContent = 'Descargar la grabación'; recM.textContent = ''; recM.append(a); };
+    r.start(); };
+  const un = listen((m, now, rms, ons) => { vuSet($('.micp .vu', el)); if (t0 == null) t0 = now; let cs = ''; if (m != null) { const c = Math.round((m - Math.round(m)) * 100); cs = ' (' + (c > 0 ? '+' : c < 0 ? '−' : '±') + Math.abs(c) + ' cents)'; } $('#mpNote', el).textContent = m != null ? 'Oigo ' + nameOf(PM(Math.round(m))) + cs : '–'; diag.textContent = 'Ataques con la lengua oídos: ' + Math.max(0, ons - ons0); if (m != null) heard = true;
     const quiet = mic.hist.slice(-80).every(h => h[1] == null) && rms < gate(); const noisy = rms > gate() && m == null;
     if (m != null) { tip.className = 'small'; tip.textContent = 'Te oigo bien.'; }
     else if (now - t0 > 4 && quiet && !heard) { tip.className = 'small err'; tip.textContent = 'No llega sonido de este micrófono. Elige otro en la lista: los micrófonos virtuales (Wave Link, Voicemeeter, OBS…) solo suenan si su programa está abierto y tiene el micrófono dentro de esa mezcla; el micrófono directo suele ir mejor. Si ninguno se mueve, revisa en Windows: Configuración → Privacidad y seguridad → Micrófono, y que esté permitido para el navegador.'; }
     else if (noisy) { tip.className = 'small'; tip.textContent = 'Llega sonido pero no reconozco una nota: toca una nota larga y limpia. Si hay mucho ruido de fondo, baja la sensibilidad en Ajustes.'; } });
   const dc = () => fill(); try { navigator.mediaDevices.addEventListener('devicechange', dc); } catch (e) {}
-  return () => { un(); try { navigator.mediaDevices.removeEventListener('devicechange', dc); } catch (e) {} }; }
+  return () => { un(); if (rec) { try { rec.stop(); } catch (e) {} } try { navigator.mediaDevices.removeEventListener('devicechange', dc); } catch (e) {} }; }
 
 /* ================= progreso ================= */
 const lidx = id => LESSONS.findIndex(L => L.id === id);
@@ -551,7 +580,7 @@ function pasteView(el, nav) { let parsed = null, placed = null, sel = -1, hp = 0
     if (rec) { const au = new Audio(EAR.url); ['preservesPitch', 'mozPreservesPitch', 'webkitPreservesPitch'].forEach(k => { if (k in au) au[k] = true; }); au.playbackRate = rate; au.currentTime = EAR.A != null && EAR.B != null ? EAR.A : 0; tap.au = au; clock = () => au.currentTime; au.play().catch(() => {}); au.onended = () => { if (tap) tapEnd(false); }; }
     else { clock = () => performance.now() / 1000; }
     if (PASTE.mic) { const ok = await micStart(); if (!ok) { tapEnd(false); E.textContent = micMsg(); return; } if (!tap) return;
-      const od = makeOnsets((r, tEv) => { const lag = Math.max(0, performance.now() / 1000 - tEv); mark(clock() - lag * (rec ? rate : 1)); }); tap.micOff = listen((m, now, rms) => od(m, now, rms)); }
+      const od = makeOnsets((r, tEv) => { const lag = Math.max(0, performance.now() / 1000 - tEv); mark(clock() - lag * (rec ? rate : 1)); }); tap.micOff = listen((m, now, rms, ons) => od(m, now, rms, ons)); }
     tap.key = e => { if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) mark(clock() - Math.max(0, performance.now() - e.timeStamp) / 1000 * (rec ? rate : 1)); } else if (e.key === 'Escape') { e.preventDefault(); tapEnd(false); } };
     document.addEventListener('keydown', tap.key, true); tap.clock = clock;
     q('#tNow').hidden = false; q('#tGo').hidden = true; q('#tStop').hidden = false; q('#tSt').textContent = ''; tapShow(); q('#tBtn').focus(); };
@@ -670,7 +699,7 @@ const RENDER = {
         const step = () => { const now = a.currentTime; let k = -1; for (let j = 0; j < ev.length; j++) { if (ev[j].t <= now) k = j; else break; } if (k !== lastK) { lastK = k; curI = k >= 0 ? ev[k].i : -1; okUpTo = -1; mark(); if (k >= 0) show(ev[k].i); } if (now < end) sp.raf = requestAnimationFrame(step); else { sp = null; curI = -1; mark(); $('#hear', el).textContent = 'Escuchar'; } }; sp = { raf: 0 }; step(); };
       $('#follow', el).onclick = async () => { if (sp) { cancelAnimationFrame(sp.raf); sp = null; hush(); $('#hear', el).textContent = 'Escuchar'; } const ok = await micStart(); if (!ok) { $('#sst', el).className = 'status bad'; $('#sst', el).textContent = micMsg(); return; } if (fOff) { fOff(); fOff = null; } curI = pl[0].i; okUpTo = -1; mark(); show(curI); $('#slive', el).innerHTML = liveHTML(); $('#sst', el).className = 'status'; $('#sst', el).textContent = 'Toca la nota marcada en color. Avanzo cuando la oigo.'; $('#follow', el).textContent = 'Empezar de nuevo';
         const f = follower(pl.map(x => x.midi), .1, k => { okUpTo = pl[k - 1].last; curI = k < pl.length ? pl[k].i : -1; mark(); if (curI >= 0) show(curI); if (k === pl.length) { $('#sst', el).className = 'status ok'; $('#sst', el).textContent = '¡Canción completa!'; chime(); } });
-        fOff = listen((m, t, rms) => { liveSet(el, m, curI >= 0 ? flat[curI].midi : null); f(m, t, rms); }); };
+        fOff = listen((m, t, rms, ons) => { liveSet(el, m, curI >= 0 ? flat[curI].midi : null); f(m, t, rms, ons); }); };
     };
     if (openImport) { openImport = false; imp(); } else list(); return () => stopAll(); },
 
@@ -751,7 +780,7 @@ const RENDER = {
     <div class="card" id="micCard"><h3>Micrófono</h3><p class="small">Elige el micrófono con el que tocas y comprueba que la barra de nivel se mueve al tocar.</p><div class="row" style="margin-bottom:12px"><button class="big" id="mpGo">Probar micrófono</button></div><div id="mpBox"></div>
      <label for="sens" style="display:block;margin-top:14px">Sensibilidad: <b id="sensV"></b></label><input type="range" id="sens" min="1" max="10" step="1"><p class="small">Súbela si la app no te oye; bájala si reconoce notas cuando no tocas (ruido de fondo). La rayita de la barra de nivel marca el mínimo que escucha.</p>
      <label class="row" style="font-weight:400"><input type="checkbox" id="agc"> Subir el volumen del micrófono automáticamente (para micrófonos muy flojos)</label></div>
-    <div class="card"><h3>Lecciones</h3><p style="margin-bottom:6px"><b>Exigencia al tocar</b></p><div class="row"><label class="row" style="font-weight:400"><input type="radio" name="exig" value="relajada"> Relajada</label><label class="row" style="font-weight:400"><input type="radio" name="exig" value="normal"> Normal</label><label class="row" style="font-weight:400"><input type="radio" name="exig" value="estricta"> Estricta</label></div><p class="small">Cuánto puede desafinar una nota para darla por buena. Relajada ayuda al principio; estricta, cuando ya controlas el aire.</p>
+    <div class="card"><h3>Lecciones</h3><p style="margin-bottom:6px"><b>Exigencia al tocar</b></p><div class="row"><label class="row" style="font-weight:400"><input type="radio" name="exig" value="relajada"> Relajada</label><label class="row" style="font-weight:400"><input type="radio" name="exig" value="normal"> Normal</label><label class="row" style="font-weight:400"><input type="radio" name="exig" value="estricta"> Estricta</label></div><p class="small">Cuánto puede desafinar una nota para darla por buena: relajada hasta 50 cents (media nota), normal hasta 45, estricta hasta 30. Relajada ayuda al principio; estricta, cuando ya controlas el aire. La afinación fina se practica en el afinador.</p>
      <label class="row" style="font-weight:400"><input type="checkbox" id="auto"> Pasar solo al siguiente ejercicio cuando lo consigo</label>
      <label class="row" style="font-weight:400;margin-top:8px"><input type="checkbox" id="libre"> Desbloquear todas las lecciones (para saltar lo que ya sabes)</label></div>
     <div class="card"><h3>Sonido</h3><label for="vol">Volumen de la app: <b id="volV"></b></label><input type="range" id="vol" min="0" max="10" step="1"><p class="small">Notas de ejemplo, metrónomo y nota de referencia.</p><button class="btn" id="volT">Probar sonido</button></div>
@@ -845,8 +874,16 @@ const STEP = {
 
   toca(s, el, api) { const p = P(s.n); el.innerHTML = `<p class="eyebrow">${esc(s.h || 'Toca esta nota ' + s.reps + ' veces')}</p><div class="pair"><div>${oca(FING[p.midi])}${LEGEND}</div><div><div class="target"><b>${nameOf(p)}</b></div>${oneNote(p, 240)}<button class="btn sm" data-hear>Escuchar</button></div></div><div class="reps">${'<i></i>'.repeat(s.reps)}</div><p class="status" id="st" aria-live="polite">Corta cada nota con “tu” y vuelve a empezar.</p>${S.nomic ? noMicHTML('Tócala ' + s.reps + ' veces y pulsa Hecho.') : liveHTML()}`;
     hearBtn(el, [p.midi], 1); if (S.nomic) { bindNoMic(el, api); return; } const reps = $$('.reps i', el), stEl = $('#st', el); let c = 0, wrong = null, wsince = 0;
-    const f = follower(Array(s.reps).fill(p.midi), .3, k => { c = k; reps[k - 1].classList.add('ok'); reps[k - 1].textContent = '✓'; noteStat(p.midi, 'p', true); if (k >= s.reps) { stEl.className = 'status ok'; stEl.textContent = '¡Perfecto!'; chime(); api.done(true); } else { stEl.className = 'status ok'; stEl.textContent = '¡Bien! Otra vez.'; } });
-    return listen((m, t, rms) => { liveSet(el, m, p.midi); f(m, t, rms); if (c >= s.reps) return; const r = m == null ? null : Math.round(m); if (r != null && r !== p.midi) { if (wrong !== r) { wrong = r; wsince = t; } else if (t - wsince > .7) { stEl.className = 'status bad'; stEl.textContent = 'Suena ' + nameOf(PM(r)) + '. ' + (r > p.midi ? 'Revisa que tapas bien todos los agujeros, o sopla más suave.' : 'Sopla un poco más fuerte, o revisa los dedos.'); } } else wrong = null; }); },
+    let tOk = null, onsOk = 0, offT = null, offC = 0; const say = (cl, tx) => { if (stEl.textContent !== tx) { stEl.className = 'status ' + cl; stEl.textContent = tx; } };
+    const f = follower(Array(s.reps).fill(p.midi), .3, k => { c = k; tOk = null; reps[k - 1].classList.add('ok'); reps[k - 1].textContent = '✓'; noteStat(p.midi, 'p', true); if (k >= s.reps) { stEl.className = 'status ok'; stEl.textContent = '¡Perfecto!'; chime(); api.done(true); } else { stEl.className = 'status ok'; stEl.textContent = '¡Bien! Otra vez.'; } });
+    return listen((m, t, rms, ons) => { liveSet(el, m, p.midi); const c0 = c; f(m, t, rms, ons); if (c >= s.reps) return; if (c !== c0) { tOk = t; onsOk = ons; return; } const r = m == null ? null : Math.round(m);
+      if (r != null && r !== p.midi && Math.abs(m - p.midi) > .5) { offT = null; if (wrong !== r) { wrong = r; wsince = t; } else if (t - wsince > .7) say('bad', 'Suena ' + nameOf(PM(r)) + '. ' + (r > p.midi ? 'Revisa que tapas bien todos los agujeros, o sopla más suave.' : 'Sopla un poco más fuerte, o revisa los dedos.')); return; }
+      wrong = null; if (m == null) { offT = null; return; }
+      /* es la nota, pero tan desafinada que no cuenta: decir cuánto y hacia dónde (en la ocarina, más aire = más alta) */
+      const cents = Math.round((m - p.midi) * 100); if (Math.abs(m - p.midi) >= tolS()) { if (offT == null) { offT = t; offC = cents; } else offC = offC * .7 + cents * .3; if (t - offT > .6) say('bad', 'Es ' + nameOf(p) + ', pero ' + Math.abs(Math.round(offC)) + ' cents ' + (offC > 0 ? 'alta: sopla un poco más suave.' : 'baja: sopla un poco más fuerte.') + ' En Ajustes puedes poner la exigencia en «relajada».'); return; }
+      offT = null;
+      /* sigue sonando la misma nota sin cortar después de contarla */
+      if (tOk != null && c > 0 && ons === onsOk && t - tOk > 1.2) say('', 'Para que cuente otra vez, corta el aire con la lengua («tu») y vuelve a soplar: no hace falta parar del todo.'); else if (ons !== onsOk) tOk = null; }); },
 
   larga(s, el, api) { const p = P(s.n); el.innerHTML = `<p class="eyebrow">${esc(s.h || 'Nota larga')}</p><div class="pair"><div>${oca(FING[p.midi])}</div><div><div class="target"><b>${nameOf(p)}</b><span>${s.s} segundos, sin cortar el aire</span></div><div class="ring" id="rg"><span id="rgT">0</span></div><button class="btn sm" data-hear style="margin-top:12px">Escuchar</button></div></div><p class="status" id="st" aria-live="polite">Sopla suave y constante. El círculo se llena mientras estás afinado.</p>${S.nomic ? noMicHTML('Sostén la nota ' + s.s + ' segundos y pulsa Hecho.') : liveHTML()}`;
     hearBtn(el, [p.midi], 2); if (S.nomic) { bindNoMic(el, api); return; } let acc = 0, last = null, sil = null, fin = false; const rg = $('#rg', el), stEl = $('#st', el);
@@ -860,7 +897,7 @@ const STEP = {
     const sc = $('#sc', el); let cur = 0; const mark = () => $$('.nt', sc).forEach(g => { const i = +g.dataset.i; g.classList.toggle('cur', i === cur); g.classList.toggle('ok', i < cur); }); const draw = () => { renderScore(sc, { bars, ts: null }); mark(); }; draw(); const ro = new ResizeObserver(draw); ro.observe(sc);
     hearBtn(el, ns.map(p => p.midi)); if (S.nomic) { bindNoMic(el, api); return () => ro.disconnect(); }
     const f = follower(ns.map(p => p.midi), .1, k => { cur = k; mark(); if (k < ns.length) { setOca($('#so', el), FING[ns[k].midi]); $('#sn', el).textContent = nameOf(ns[k]); } else { $('#st', el).className = 'status ok'; $('#st', el).textContent = '¡Secuencia completa!'; chime(); api.done(true); } });
-    const un = listen((m, t, rms) => { liveSet(el, m, cur < ns.length ? ns[cur].midi : null); f(m, t, rms); }); return () => { un(); ro.disconnect(); }; },
+    const un = listen((m, t, rms, ons) => { liveSet(el, m, cur < ns.length ? ns[cur].midi : null); f(m, t, rms, ons); }); return () => { un(); ro.disconnect(); }; },
 
   leer(s, el, api) { const need = s.n, me = S.i; let got = 0, cur = null, acc = 0, misses = 0, lock = false; const pool = s.pool.map(P).filter(Boolean);
     el.innerHTML = `<p class="eyebrow">${esc(s.h || 'Lectura')}</p><h2>¿Qué nota es?</h2><p class="mut">Pulsa su nombre${S.nomic ? '' : ' o tócala en la ocarina'}. <b id="cnt">0/${need}</b></p><div class="pair"><div id="card"></div><div><p class="status" id="st" aria-live="polite"></p><div id="fo"></div></div></div>${s.acc ? '<div class="accrow" id="ar"><button class="btn sm" data-a="0" aria-pressed="true">♮ natural</button><button class="btn sm" data-a="1" aria-pressed="false">♯ sostenido</button><button class="btn sm" data-a="-1" aria-pressed="false">♭ bemol</button></div>' : ''}<div class="ans" id="ans">${LET.map(l => `<button data-l="${l}">${ES[l]}</button>`).join('')}</div>${S.nomic ? '' : liveHTML()}`;
@@ -880,7 +917,7 @@ const STEP = {
     let raf = 0; $('#hear', el).onclick = () => { hush(); const a = ac(), spb = 60 / sd.tempo; let t = a.currentTime + .1; flat.forEach((n, i) => { const d = n.beats * spb; if (!n.rest && !n.cont) tone(n.midi, t, chain[i] * spb * .9); t += d; }); };
     if (S.nomic) { bindNoMic(el, api); return () => ro.disconnect(); }
     const f = follower(pl.map(x => x.midi), .1, j => { k = j; mark(); if (j < pl.length) { const n = flat[pl[j].i]; setOca($('#so', el), FING[n.midi]); $('#sn', el).textContent = nameOf(n); } else { $('#st', el).className = 'status ok'; $('#st', el).textContent = '¡Canción completa!'; chime(); api.done(false); } });
-    const un = listen((m, t, rms) => { liveSet(el, m, k < pl.length ? flat[pl[k].i].midi : null); f(m, t, rms); }); return () => { un(); ro.disconnect(); cancelAnimationFrame(raf); }; },
+    const un = listen((m, t, rms, ons) => { liveSet(el, m, k < pl.length ? flat[pl[k].i].midi : null); f(m, t, rms, ons); }); return () => { un(); ro.disconnect(); cancelAnimationFrame(raf); }; },
 
   vib(s, el, api) { const p = P(s.n), lo = s.rate[0], hi = s.rate[1]; el.innerHTML = `<p class="eyebrow">Vibrato</p><div class="pair"><div><div class="target"><b>${nameOf(p)}</b></div><p class="lead">${s.met ? `${s.met[1]} pulsos por cada clic del metrónomo (${s.met[0]} bpm).` : 'Vibrato libre, sin metrónomo.'} Objetivo: entre ${fmt1(lo)} y ${fmt1(hi)} ondas por segundo.</p>${s.met ? `<button class="btn" data-metbtn="Metrónomo" id="mb">Metrónomo</button>` : ''}</div><div><div class="ring" id="rg"><span id="rgT">0s</span></div></div></div><p class="status" id="st" aria-live="polite">Sostén la nota y haz los pulsos sin cortar el sonido.</p>${S.nomic ? noMicHTML('Hazlo 30 segundos y pulsa Hecho.') : liveHTML()}`;
     if (s.met) { $('#mb', el).onclick = () => met.on ? metStop() : metStart(s.met[0], s.met[1]); metStart(s.met[0], s.met[1]); }
@@ -915,13 +952,20 @@ function noiseClick(t, lvl) { const a = ac(); if (!NB) { NB = a.createBuffer(1, 
 /* ataques: avisa cuando empieza una nota nueva (cambio de nota, o la misma nota rearticulada con la lengua).
    Una rearticulación solo cuenta si la nota se mantiene un fotograma más: así, al pasar rápido de una nota a otra,
    el resto de la nota anterior que queda en el análisis no se toma por un ataque nuevo. */
-function makeOnsets(cb) { let cur = null, cand = null, cnt = 0, candT = 0, sil = 0, peak = 0, dip = false, re = null;
-  return (m, now, rms) => { const r = m == null ? null : Math.round(m), ok = m != null && Math.abs(m - r) < tolS();
+function makeOnsets(cb) { let cur = null, cand = null, cnt = 0, candT = 0, sil = 0, peak = 0, dip = false, re = null, ons0 = null, tAcc = 0;
+  return (m, now, rms, ons) => { const r = m == null ? null : Math.round(m), ok = m != null && Math.abs(m - r) < tolS();
+    /* misma nota otra vez: con el contador de ataques (envolvente fina) si lo hay; si no, con la bajada de volumen de antes */
+    /* el ataque se decide cuando la ventana de altura (~30 ms) ya es toda posterior a él: si no, en un cambio de nota
+       se oiría todavía la nota anterior y saldría repetida */
+    if (ons != null) { if (ons0 == null) ons0 = ons; if (ons > ons0 && now - mic.onsT >= .035 && ok && r === cur) { ons0 = ons; if (mic.onsT - tAcc > .12) { re = null; cand = null; cnt = 0; sil = 0; tAcc = mic.onsT; cb(r, mic.onsT); return; } } }
     if (r == null || !ok) { re = null; if (r == null) { sil++; if (cur != null && rms < peak * .5) dip = true; if (sil >= 3) cur = null; } cand = null; cnt = 0; return; }
     sil = 0;
-    if (r === cur) { cand = null; cnt = 0; if (re != null) { const t = re; re = null; peak = Math.max(peak, rms); cb(r, t); return; } peak = Math.max(peak * .985, rms); if (rms < peak * .3) dip = true; else if (dip && rms > peak * .65) { dip = false; peak = rms; re = now - .035; } return; }
+    if (r === cur) { cand = null; cnt = 0; if (ons != null) return; if (re != null) { const t = re; re = null; peak = Math.max(peak, rms); cb(r, t); return; } peak = Math.max(peak * .985, rms); if (rms < peak * .3) dip = true; else if (dip && rms > peak * .65) { dip = false; peak = rms; re = now - .035; } return; }
     re = null; if (cand === r) cnt++; else { cand = r; cnt = 1; candT = now; }
-    if (cnt >= 2) { cur = r; peak = rms; dip = false; cand = null; cnt = 0; cb(r, candT); } }; }
+    /* nota nueva: si la empezó un ataque con la lengua, su hora es la del ataque (precisa a ~5 ms); si no (ligado), la del
+       primer fotograma con esa altura, que puede llegar uno o dos fotogramas tarde */
+    if (cnt >= 2) { let tEv = candT; if (ons != null) { if (ons > ons0 && mic.onsT > tAcc && candT - mic.onsT > -.02 && candT - mic.onsT < .15) tEv = mic.onsT; ons0 = ons; }
+      cur = r; peak = rms; dip = false; cand = null; cnt = 0; tAcc = now; cb(r, tEv); } }; }
 function miniOca(midi, x, y) { const s = .115, c = new Set(FING[midi]); let o = `<g transform="translate(${(x - 262 * s).toFixed(1)} ${y}) scale(${s})"><path d="M26 120C26 72 120 52 262 52S498 72 498 120 404 178 262 178 26 166 26 120Z" class="mob"/>`;
   Object.entries(HOLES).forEach(([k, [hx, hy, r]]) => { o += `<circle cx="${hx}" cy="${hy}" r="${Math.max(r, 9) * 1.45}" class="${c.has(k) ? 'mon' : 'mof'}"/>`; });
   [['Lt', 200], ['Rt', 320]].forEach(([k, hx]) => { o += `<circle cx="${hx}" cy="222" r="20" class="${c.has(k) ? 'mon' : 'mof'} mth"/>`; }); return o + '</g>'; }
@@ -989,7 +1033,7 @@ const gEls = tg => [tg.idx, ...(tg.conts || [])].map(i => GM.els[i]).filter(Bool
 
 async function gBegin() { const o = GM.o; clk.off = null;
   if (o.modo !== 'demo') { const ok = await micStart(); if (!GM) return; if (!ok) { gNoMic(); return; } const od = makeOnsets(gOnset);
-    GM.un = listen((m, now, rms) => { if (!GM) return; const tg = GM.targets[GM.i]; liveSet($('#game'), m, tg ? tg.midi : null); const r = m == null ? null : Math.round(m); gKey(r != null && Math.abs(m - r) < tolS() ? r : null); if (GM.paused || GM.done) return; od(m, now, rms); gHoldFeed(m); }); }
+    GM.un = listen((m, now, rms, ons) => { if (!GM) return; const tg = GM.targets[GM.i]; liveSet($('#game'), m, tg ? tg.midi : null); const r = m == null ? null : Math.round(m); gKey(r != null && Math.abs(m - r) < tolS() ? r : null); if (GM.paused || GM.done) return; od(m, now, rms, ons); gHoldFeed(m); }); }
   if (o.modo === 'practica') { GM.t = -1.5; GM.last = performance.now() / 1000; }
   else gSchedule(0, true);
   GM.lastF = performance.now() / 1000; GM.raf = requestAnimationFrame(gFrame); }
@@ -1100,7 +1144,7 @@ function calStep2() { calStop(); CAL.step = 2; const av = st.jg.av; $('#gBar').s
     <div id="cLive">${liveHTML()}</div><p class="status" id="cSt" aria-live="polite"></p><div class="row"><button class="big" id="cGo">Empezar</button><button class="btn" id="cSkip">Saltar</button></div></div>`;
   $('#cSkip').onclick = calFin;
   $('#cGo').onclick = async () => { const ok = await micStart(); if (!CAL) return; if (!ok) { $('#cSt').className = 'status bad'; $('#cSt').textContent = micMsg(); return; } $('#cGo').disabled = true; CAL.ons = []; CAL.on = true; $('#cSt').className = 'status'; $('#cSt').textContent = 'Toca con cada clic…';
-    const od = makeOnsets((r, tEv) => { if (CAL && CAL.on) CAL.ons.push(audNow(tEv * 1000)); }); if (CAL.un) CAL.un(); CAL.un = listen((m, now, rms) => { liveSet($('#cLive'), m, null); od(m, now, rms); });
+    const od = makeOnsets((r, tEv) => { if (CAL && CAL.on) CAL.ons.push(audNow(tEv * 1000)); }); if (CAL.un) CAL.un(); CAL.un = listen((m, now, rms, ons) => { liveSet($('#cLive'), m, null); od(m, now, rms, ons); });
     CAL.done = () => { CAL.on = false; const d = calOffsets(CAL.ons, -.15, .6, 1), st2 = $('#cSt'); $('#cGo').disabled = false; $('#cGo').textContent = 'Repetir';
       if (d.length < 6) { st2.className = 'status bad'; st2.textContent = 'Solo he oído ' + d.length + ' notas a tiempo. Revisa el micrófono en Ajustes, o pulsa Saltar.'; return; }
       if (mad(d) > .07) { st2.className = 'status bad'; st2.textContent = 'Las notas han salido irregulares. Repítelo siguiendo el clic, o pulsa Saltar.'; return; }
